@@ -1,0 +1,200 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { allRecipes, categories, christmasRecipes, fromSavedImages, url } from '../lib/recipes';
+import { motifFor } from '../lib/motifs';
+import Illustration from '../components/Illustration.astro';
+import Photo from '../components/Photo.astro';
+import GiftReveal from '../components/GiftReveal.astro';
+import { heroImage, categoryImage, recipeImage } from '../lib/images';
+
+const recipes = allRecipes();
+const cats = categories();
+const jul = christmasRecipes().slice(0, 6);
+const saved = fromSavedImages();
+const slugs = recipes.map((r) => r.slug);
+const hero = heroImage();
+const julImg = categoryImage('Jul og højtider');
+// Featured: recipes with a matched dish photo, varied categories (her most-saved first)
+const featured: typeof recipes = [];
+for (const c of cats) {
+  const r = c.recipes.find((x) => recipeImage(x) && !featured.includes(x) && !jul.includes(x));
+  if (r) featured.push(r);
+  if (featured.length === 6) break;
+}
+if (featured.length > 3) featured.length = featured.length - (featured.length % 3);
+---
+<Base active="home">
+  <GiftReveal count={recipes.length} />
+  <section class="hero">
+    <div class:list={['wrap', 'hero-grid', { 'has-photo': !!hero }]}>
+    <div class="hero-text">
+      <p class="eyebrow"><Icon name="sprig" />Din egen samling</p>
+      <h1>Alle dine gode opskrifter, samlet ét&nbsp;sted.</h1>
+      <p class="lede">En lille kogebog fyldt med dine egne opskriftsfund, gemt gennem årene.</p>
+      <form class="search" action={url('/opskrifter/')} method="get" role="search">
+        <Icon name="search" />
+        <label class="visually-hidden" for="q">Søg i opskrifterne</label>
+        <input id="q" name="q" type="search" placeholder="Søg efter ret eller ingrediens …" autocomplete="off" enterkeyhint="search" />
+        <button class="btn primary" type="submit">Søg</button>
+      </form>
+      <div class="hero-actions">
+        <a class="btn" href={url('/opskrifter/')}><Icon name="book" />Se alle {recipes.length} opskrifter</a>
+        <a class="btn julbtn" href={url('/til-julen/')}><Icon name="snow" />Til julen</a>
+        <button class="btn" type="button" id="random" data-slugs={JSON.stringify(slugs)}><Icon name="dice" />Overrask mig</button>
+      </div>
+    </div>
+    {hero && (
+      <div class="hero-photo">
+        <Photo image={hero} sizes="(min-width: 900px) 40vw, 100vw" eager />
+        <Illustration name="herbs" class="hero-ill hero-ill-a" size="72" />
+        <Illustration name="wheat" class="hero-ill hero-ill-b" size="64" />
+      </div>
+    )}
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="section" aria-labelledby="kat">
+      <div class="section-head">
+        <h2 id="kat">Kategorier</h2>
+        <a href={url('/kategorier/')}>Alle kategorier</a>
+      </div>
+      <div class="grid cats">
+        {cats.filter((c) => categoryImage(c.name)).map((c) => {
+          const im = categoryImage(c.name)!;
+          return (
+            <a class="cat-card photo-card" href={url(`/kategorier/${c.slug}/`)}>
+              <Photo image={im} class="cat-photo" sizes="(min-width: 900px) 22vw, 46vw" decorative />
+              <span class="cat-label"><span class="motif"><Icon name={motifFor(c.name)} /></span><span><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'opskrift' : 'opskrifter'}</small></span></span>
+            </a>
+          );
+        })}
+      </div>
+      <div class="grid cats cats-rest">
+        {cats.filter((c) => !categoryImage(c.name)).map((c) => (
+          <a class="cat-card" href={url(`/kategorier/${c.slug}/`)}>
+            <span class="motif"><Icon name={motifFor(c.name)} /></span>
+            <span><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'opskrift' : 'opskrifter'}</small></span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="ill-divider" aria-hidden="true"><Illustration name="apple" size="40" /><Illustration name="cinnamon" size="40" /><Illustration name="berries" size="40" /></div>
+
+    {featured.length > 0 && (
+      <section class="section" aria-labelledby="udvalgt">
+        <div class="section-head">
+          <h2 id="udvalgt"><Illustration name="whisk" class="head-ill" size="40" />Fra din samling</h2>
+          <a href={url('/opskrifter/')}>Alle opskrifter</a>
+        </div>
+        <div class="grid">{featured.map((r) => <RecipeCard recipe={r} />)}</div>
+      </section>
+    )}
+
+    {jul.length > 0 && (
+      <section class="section julebox" aria-labelledby="jul">
+        <Illustration name="evergreen" class="jul-ill jul-ill-l" size="96" />
+        <Illustration name="evergreen" class="jul-ill jul-ill-r" size="96" />
+        {julImg && <Photo image={julImg} class="jul-banner" sizes="(min-width: 900px) 70rem, 100vw" decorative />}
+        <div class="section-head">
+          <h2 id="jul"><Icon name="snow" class="inline-icon" />Til julen</h2>
+          <a href={url('/til-julen/')}>Alle juleopskrifter</a>
+        </div>
+        <div class="grid">
+          {jul.map((r) => <RecipeCard recipe={r} />)}
+        </div>
+      </section>
+    )}
+
+    {saved.length > 0 && (
+      <section class="section inspo" aria-labelledby="insp">
+        <div class="section-head">
+          <h2 id="insp">Fra dine gemte billeder</h2>
+          <a href={url('/opskrifter/?fra=billeder')}>Se alle {saved.length}</a>
+        </div>
+        <p class="inspo-lede">Du har gemt billeder af retter, du havde lyst til at lave. Her er opskrifter, vi har fundet til dem – enten den oprindelige opskrift eller en god opskrift på samme ret.</p>
+        <div class="grid">{saved.slice(0, 6).map((r) => <RecipeCard recipe={r} />)}</div>
+      </section>
+    )}
+
+    <section class="section dedication" aria-label="Dedikation">
+      <Illustration name="heart" class="ded-ill" size="56" />
+      <p class="ded-title">Glædelig jul 2026</p>
+      <p>Det her er din egen kogebog – omhyggeligt samlet af de opskrifter, du selv har gemt gennem årene. Nu har du dem altid lige ved hånden.</p>
+      <p class="stats">{recipes.length} opskrifter · {cats.length} kategorier</p>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero { padding: 1.5rem 0 .5rem; text-align: center; position: relative; }
+  .hero-grid { display: grid; gap: 1.4rem; align-items: center; }
+  .hero-text { max-width: 46rem; margin: 0 auto; }
+  .hero-photo { position: relative; max-width: 40rem; margin: 0 auto; width: 100%; }
+  .hero-photo :global(img) { border-radius: 22px; aspect-ratio: 16 / 10; object-fit: cover; max-height: 15rem; box-shadow: var(--shadow); }
+  .hero-photo :global(.hero-ill) { position: absolute; pointer-events: none; }
+  .hero-photo :global(.hero-ill-a) { left: -1.2rem; bottom: -1.4rem; }
+  .hero-photo :global(.hero-ill-b) { right: -.8rem; top: -1.4rem; }
+  @media (min-width: 900px) {
+    .hero-grid.has-photo { grid-template-columns: 1.15fr 1fr; text-align: left; gap: 2.5rem; }
+    .hero-grid.has-photo .hero-text { margin: 0; }
+    .hero-grid.has-photo .search { margin: 0; }
+    .hero-grid.has-photo .hero-actions { justify-content: flex-start; }
+    .hero-grid.has-photo .lede { margin-left: 0; }
+    .hero-photo :global(img) { max-height: 24rem; aspect-ratio: 4 / 3.4; }
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: .4rem; color: var(--sage-ink); font-weight: 700;
+    letter-spacing: .1em; text-transform: uppercase; font-size: .82rem; margin-bottom: .8rem;
+  }
+  .eyebrow :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .lede { font-size: 1.2rem; color: var(--brown-soft); max-width: 34rem; margin: 0 auto 1.6rem; }
+  .hero .search { max-width: 36rem; margin: 0 auto; }
+  .hero-actions { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; margin-top: 1.1rem; }
+  .hero-actions :global(.julbtn svg) { color: var(--terra); }
+  .cats { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+  @media (max-width: 560px) {
+    .cats { grid-template-columns: 1fr 1fr; gap: .6rem; }
+    .cats :global(.cat-card.photo-card) { padding: 0; gap: 0; }
+    .cats :global(.cat-card.photo-card .motif) { display: none; }
+    .cats :global(.cat-card) { flex-direction: column; align-items: flex-start; gap: .5rem; padding: .85rem .9rem; }
+    .cats :global(.cat-card strong) { font-size: 1.05rem; }
+  }
+  .julebox {
+    position: relative; overflow: hidden;
+    background: linear-gradient(180deg, #f3e8d4, #faf3e6 40%, var(--cream)); border: 1px solid #e6d6b8;
+    border-radius: 22px; padding: 1.4rem 1.1rem 1.2rem;
+  }
+  .julebox :global(.jul-banner) { margin: -1.4rem -1.1rem 1rem; }
+  .julebox :global(.jul-banner img) { aspect-ratio: 21 / 8; object-fit: cover; max-height: 15rem; }
+  .julebox :global(.jul-ill) { position: absolute; opacity: .35; pointer-events: none; }
+  .julebox :global(.jul-ill-l) { left: -1.6rem; bottom: -1rem; transform: rotate(-20deg); }
+  .julebox :global(.jul-ill-r) { right: -1.6rem; bottom: -1rem; transform: scaleX(-1) rotate(-20deg); }
+  .julebox > :global(*:not(.jul-ill)) { position: relative; }
+  .julebox h2 { display: flex; align-items: center; gap: .5rem; }
+  .julebox :global(.inline-icon) { width: 1.5rem; height: 1.5rem; color: var(--terra); }
+  .inspo-lede { color: var(--brown-soft); max-width: 44rem; margin-top: -.4rem; }
+  .dedication {
+    text-align: center; max-width: 34rem; margin-left: auto; margin-right: auto; padding: 2rem 1.25rem;
+    border-top: 1px solid var(--line);
+  }
+  .dedication :global(.ded-ill) { display: block; margin: 0 auto; }
+  .ded-title { font-family: var(--serif); font-size: 1.6rem; font-style: italic; margin: .3rem 0 .6rem; color: var(--terra-ink); }
+  .stats { color: var(--brown-soft); font-size: .98rem; font-variant-numeric: tabular-nums; margin-top: 1rem; }
+  @media (max-width: 480px) {
+    .hero .search .btn { padding-inline: .9rem; }
+  }
+</style>
+
+<script>
+  const btn = document.getElementById('random') as HTMLButtonElement | null;
+  btn?.addEventListener('click', () => {
+    const slugs: string[] = JSON.parse(btn.dataset.slugs || '[]');
+    if (!slugs.length) return;
+    const pick = slugs[Math.floor(Math.random() * slugs.length)];
+    location.href = (document.body.dataset.base || '/') + 'opskrift/' + pick + '/';
+  });
+</script>

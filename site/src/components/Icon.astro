@@ -1,0 +1,38 @@
+---
+// Original line-art icons and botanical motifs drawn for this site. No external sources.
+interface Props { name: string; class?: string; label?: string }
+const { name, class: cls, label } = Astro.props;
+const paths: Record<string, string> = {
+  sprig: '<path d="M12 21V9"/><path d="M12 13c-3.5 0-5.5-2-6-5 3.2 0 5.6 1.6 6 5Z"/><path d="M12 10c3.2 0 5.2-1.8 5.6-4.6-3 0-5.2 1.5-5.6 4.6Z"/><path d="M12 17c2.6 0 4.4-1.4 4.8-3.6-2.5 0-4.3 1.1-4.8 3.6Z"/><path d="M12 6.5c-.9-1.4-.8-2.9.2-4 .9 1.2.9 2.6-.2 4Z"/>',
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  users: '<circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.2c2.3.1 4 1.6 4.6 4.3"/>',
+  oven: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M3.5 8h17"/><rect x="7" y="11" width="10" height="6.5" rx="1"/><path d="M7 5.8h.01M10 5.8h.01"/>',
+  heart: '<path class="heart" d="M12 20s-7.5-4.4-7.5-10.1A4.2 4.2 0 0 1 12 7.4a4.2 4.2 0 0 1 7.5 2.5C19.5 15.6 12 20 12 20Z"/>',
+  print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
+  home: '<path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+  book: '<path d="M4 5.5C6.5 4 9.5 4 12 5.8c2.5-1.8 5.5-1.8 8-.3V19c-2.5-1.4-5.5-1.4-8 .4-2.5-1.8-5.5-1.8-8-.4Z"/><path d="M12 5.8v13.6"/>',
+  grid: '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
+  cook: '<path d="M4 11h16v2.5a6.5 6.5 0 0 1-6.5 6.5h-3A6.5 6.5 0 0 1 4 13.5Z"/><path d="M20 12.5h1.5M2.5 12.5H4"/><path d="M9 4c-.8 1 .8 2-.2 3.2M12.5 4c-.8 1 .8 2-.2 3.2M16 4c-.8 1 .8 2-.2 3.2"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="15" cy="15" r=".9" fill="currentColor"/><circle cx="15" cy="9" r=".9" fill="currentColor"/><circle cx="9" cy="15" r=".9" fill="currentColor"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  minus: '<path d="M6 12h12"/>',
+  plus: '<path d="M12 6v12M6 12h12"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  arrowLeft: '<path d="M19 12H5m6-6-6 6 6 6"/>',
+  arrowRight: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+  star: '<path d="m12 3.8 2.4 5 5.4.6-4 3.7 1.1 5.4L12 15.8l-4.9 2.7 1.1-5.4-4-3.7 5.4-.6Z"/>',
+  // category motifs
+  wheat: '<path d="M12 21V8"/><path d="M12 12c-2.2-.2-3.4-1.6-3.6-3.6 2.1.2 3.4 1.5 3.6 3.6Zm0 0c2.2-.2 3.4-1.6 3.6-3.6-2.1.2-3.4 1.5-3.6 3.6Z"/><path d="M12 16c-2.2-.2-3.4-1.6-3.6-3.6 2.1.2 3.4 1.5 3.6 3.6Zm0 0c2.2-.2 3.4-1.6 3.6-3.6-2.1.2-3.4 1.5-3.6 3.6Z"/><path d="M12 8c-1-1-1-2.6 0-4.5 1 1.9 1 3.5 0 4.5Z"/>',
+  bowl: '<path d="M3.5 11.5h17a8.5 8.5 0 0 1-17 0Z"/><path d="M9 8.5c-.6-.9.6-1.6 0-2.6M12.5 8.5c-.6-.9.6-1.6 0-2.6M16 8.5c-.6-.9.6-1.6 0-2.6"/>',
+  cake: '<path d="M4.5 20.5h15V13a2 2 0 0 0-2-2h-11a2 2 0 0 0-2 2Z"/><path d="M4.5 15.2c1.3 1 2.5 1 3.8 0s2.5-1 3.7 0 2.5 1 3.8 0 2.4-1 3.7 0"/><path d="M12 11V7.5"/><path d="M12 7.5c-.9-.6-1-1.8 0-3 1 1.2.9 2.4 0 3Z"/>',
+  leaf: '<path d="M5 19c0-8 5-13.5 14-14-.3 9-5.8 14-14 14Z"/><path d="M5 19 13 11"/>',
+  pot: '<path d="M5 10h14v6.5a3.5 3.5 0 0 1-3.5 3.5h-7A3.5 3.5 0 0 1 5 16.5Z"/><path d="M3 10h18M9.5 6.5h5M12 6.5V10"/>',
+  cup: '<path d="M5 8.5h11v5.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5Z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 5.5c-.5-.8.5-1.4 0-2.2M12 5.5c-.5-.8.5-1.4 0-2.2"/>',
+  snow: '<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/><path d="m10 4.5 2 1.5 2-1.5M10 19.5l2-1.5 2 1.5"/>',
+  fish: '<path d="M3.5 12c3-4.5 9-5.5 13.5 0-4.5 5.5-10.5 4.5-13.5 0Z"/><path d="M17 12l3.5-3v6Z"/><circle cx="8" cy="11.2" r=".8" fill="currentColor"/>',
+};
+const body = paths[name] ?? paths.sprig;
+---
+<svg class={cls} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"
+  aria-hidden={label ? undefined : 'true'} role={label ? 'img' : undefined} aria-label={label} set:html={body} />

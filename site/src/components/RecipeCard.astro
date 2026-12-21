@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import { type Recipe, url, formatMinutes, PROVENANCE_SHORT, sourceLabel } from '../lib/recipes';
+import { norm } from '../lib/client';
+import Photo from './Photo.astro';
+import { recipeImage } from '../lib/images';
+import { illustrationFor } from '../lib/illustrations';
+interface Props { recipe: Recipe; showCategory?: boolean; headingLevel?: 'h2' | 'h3' }
+const { recipe: r, showCategory = true } = Astro.props;
+const total = formatMinutes(r.times?.total_minutes);
+const haystack = norm([r.title, r.original_title ?? '', r.category, ...r.tags,
+  ...r.ingredient_groups.flatMap((g) => g.items.map((i) => i.name))].join(' '));
+const titleNorm = norm(r.title);
+const img = recipeImage(r);
+---
+<article class:list={['card', 'has-img', { 'is-ill': !img }]} data-card-slug={r.slug} data-search={haystack} data-title={titleNorm} data-category={r.category} data-prov={r.provenance}>
+  {img ? <Photo image={img} class="card-img" sizes="(min-width: 900px) 30vw, (min-width: 560px) 45vw, 92vw" decorative />
+       : <div class="card-ill" aria-hidden="true" style={`background-image:url(${url(`/ill/${illustrationFor(r.category)}.svg`)})`}></div>}
+  <Icon name="heart" class="fav-mark" label="Favorit" />
+  {showCategory && <span class="kicker">{r.category}</span>}
+  <h3><a href={url(`/opskrift/${r.slug}/`)}>{r.title}</a></h3>
+  {r.summary && <p style="margin:0;color:var(--brown-soft);font-size:1rem">{r.summary}</p>}
+  <div class="meta">
+    {total && <span><Icon name="clock" />{total}</span>}
+    {r.servings && <span><Icon name="users" />{r.servings.amount}{r.servings.max ? `–${r.servings.max}` : ''} {r.servings.label}</span>}
+    {sourceLabel(r) && (sourceLabel(r) as string).length <= 40 && <span class="src">{sourceLabel(r)}</span>}
+    {r.reference_only && <span class="prov-tag">Henvisning</span>}
+    {r.provenance !== 'ORIGINAL_SAVED_RECIPE' && <span class="prov-tag">{PROVENANCE_SHORT[r.provenance]}</span>}
+  </div>
+</article>

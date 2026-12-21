@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { url } from '../lib/recipes';
+---
+<Base title="Siden findes ikke">
+  <div class="wrap narrow" style="text-align:center;padding-top:2rem">
+    <Icon name="sprig" class="nf" />
+    <h1>Siden findes ikke</h1>
+    <p>Måske er opskriften flyttet. Prøv at søge efter den.</p>
+    <p><a class="btn primary" href={url('/opskrifter/')}>Søg i opskrifterne</a></p>
+  </div>
+</Base>
+<style>:global(.nf){width:3rem;height:3rem;color:var(--sage)}</style>

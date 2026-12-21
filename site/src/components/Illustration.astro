@@ -1,0 +1,10 @@
+---
+import { ART } from '../lib/illustrations';
+// Original two-tone botanical and kitchen illustrations drawn for Min lille kogebog (project-owned, Patch 05).
+// Decorative: aria-hidden. Palette: sage #7d9274 / #4f6247, terracotta #b87561 / #94503e, honey #d4ae71, cream #faf6ed.
+interface Props { name: string; class?: string; size?: string }
+const { name, class: cls, size = '64' } = Astro.props;
+const art = ART;
+const body = art[name] ?? art.herbs;
+---
+<svg class={cls} width={size} height={size} viewBox="0 0 64 64" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" set:html={body} />

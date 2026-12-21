@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Illustration from '../components/Illustration.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { allRecipes, categories } from '../lib/recipes';
+
+const recipes = allRecipes();
+const cats = categories();
+---
+<Base title="Alle opskrifter" active="all">
+  <div class="wrap">
+    <h1>Alle opskrifter</h1>
+    <div class="tools">
+      <form class="search" role="search" onsubmit="return false">
+        <Icon name="search" />
+        <label class="visually-hidden" for="q">Søg efter ret eller ingrediens</label>
+        <input id="q" type="search" placeholder="Søg efter ret eller ingrediens …" autocomplete="off" enterkeyhint="search" />
+      </form>
+      <div class="chips" role="group" aria-label="Vælg kategori">
+        <button class="chip" type="button" data-cat="" aria-pressed="true">Alle<span class="n">{recipes.length}</span></button>
+        {cats.map((c) => <button class="chip" type="button" data-cat={c.name} aria-pressed="false">{c.name}<span class="n">{c.count}</span></button>)}
+      </div>
+    </div>
+    <div class="prov-filter" role="group" aria-label="Vis">
+      <button type="button" class="seg" data-prov="" aria-pressed="true">Alle</button>
+      <button type="button" class="seg" data-prov="ORIGINAL_SAVED_RECIPE" aria-pressed="false">Dine gemte opskrifter</button>
+      <button type="button" class="seg" data-prov="SAVED_IMAGES" aria-pressed="false">Fra dine gemte billeder</button>
+    </div>
+    <p class="count" id="count" aria-live="polite">{recipes.length} opskrifter</p>
+    <h2 class="visually-hidden">Opskrifter</h2>
+    <div class="grid" id="results">
+      {recipes.map((r) => <RecipeCard recipe={r} />)}
+    </div>
+    <div class="empty" id="empty" hidden>
+      <Illustration name="bowl" size="64" />
+      <p><strong>Ingen opskrifter fundet.</strong></p>
+      <p>Prøv et andet ord – for eksempel en enkelt ingrediens som <em>æbler</em> eller <em>fløde</em>.</p>
+      <button class="btn" type="button" id="reset">Vis alle opskrifter</button>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .tools { display: grid; gap: 1rem; margin-bottom: .8rem; }
+  .chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: .3rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  @media (min-width: 760px) { .chips { flex-wrap: wrap; overflow: visible; } }
+  .prov-filter { display: inline-flex; flex-wrap: wrap; gap: .25rem; background: var(--linen); padding: .25rem; border-radius: 99px; margin: .2rem 0 .4rem; }
+  .seg { border: 0; background: transparent; font: inherit; font-size: .95rem; font-weight: 600; color: var(--brown-soft); padding: .45rem .9rem; border-radius: 99px; cursor: pointer; min-height: 2.4rem; }
+  .seg[aria-pressed='true'] { background: var(--paper); color: var(--brown); box-shadow: var(--shadow); }
+  .count { color: var(--brown-soft); font-size: 1rem; margin: .2rem 0 1rem; }
+</style>
+
+<script>
+  import { norm } from '../lib/client';
+  const input = document.getElementById('q') as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>('#results .card')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const results = document.getElementById('results')!;
+  let cat = '';
+  let prov = '';
+  const segs = [...document.querySelectorAll<HTMLButtonElement>('.seg')];
+
+  function apply() {
+    const words = norm(input.value).split(' ').filter(Boolean);
+    let shown = 0;
+    const scored: [number, HTMLElement][] = [];
+    for (const card of cards) {
+      const hay = card.dataset.search || '';
+      const p = card.dataset.prov || '';
+      const provOk = !prov || (prov === 'SAVED_IMAGES' ? p !== 'ORIGINAL_SAVED_RECIPE' : p === prov);
+      const ok = provOk && (!cat || card.dataset.category === cat) && words.every((w) => hay.includes(w));
+      card.hidden = !ok;
+      if (ok) {
+        shown++;
+        const t = card.dataset.title || '';
+        scored.push([words.length && words.every((w) => t.includes(w)) ? 0 : 1, card]);
+      }
+    }
+    // Title matches first, otherwise keep alphabetical order.
+    scored.sort((a, b) => a[0] - b[0]).forEach(([, el]) => results.appendChild(el));
+    count.textContent = `${shown} ${shown === 1 ? 'opskrift' : 'opskrifter'}`;
+    empty.hidden = shown > 0;
+    const params = new URLSearchParams();
+    if (input.value.trim()) params.set('q', input.value.trim());
+    if (cat) params.set('kategori', cat);
+    if (prov === 'SAVED_IMAGES') params.set('fra', 'billeder');
+    if (prov === 'ORIGINAL_SAVED_RECIPE') params.set('fra', 'gemte');
+    history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname);
+  }
+
+  chips.forEach((chip) => chip.addEventListener('click', () => {
+    cat = chip.dataset.cat || '';
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+    apply();
+  }));
+  input.addEventListener('input', apply);
+  const setProv = (v: string) => { prov = v; segs.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.prov || '') === v))); };
+  segs.forEach((b) => b.addEventListener('click', () => { setProv(b.dataset.prov || ''); apply(); }));
+  document.getElementById('reset')!.addEventListener('click', () => {
+    input.value = ''; cat = ''; setProv('');
+    chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === 0)));
+    apply();
+  });
+
+  const params = new URLSearchParams(location.search);
+  input.value = params.get('q') || '';
+  const wanted = params.get('kategori');
+  if (wanted) {
+    const chip = chips.find((c) => c.dataset.cat === wanted);
+    if (chip) { cat = wanted; chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip))); }
+  }
+  const fra = params.get('fra');
+  if (fra === 'billeder') setProv('SAVED_IMAGES');
+  if (fra === 'gemte') setProv('ORIGINAL_SAVED_RECIPE');
+  if (input.value || cat || prov) apply();
+</script>

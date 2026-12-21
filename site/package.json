@@ -1,0 +1,29 @@
+{
+  "name": "min-lille-kogebog-site",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "validate": "node scripts/validate-data.mjs",
+    "dev": "node scripts/validate-data.mjs && astro dev --host 127.0.0.1",
+    "build": "node scripts/validate-data.mjs && astro build",
+    "build:release": "node scripts/validate-data.mjs --release && astro build && node scripts/audit-build.mjs",
+    "preview": "astro preview --host 127.0.0.1",
+    "test": "node tests/smoke.mjs",
+    "test:fixtures": "MLK_DATA=fixtures node scripts/validate-data.mjs && MLK_DATA=fixtures astro build && MLK_DATA=fixtures node tests/smoke.mjs && MLK_DATA=fixtures node tests/smoke.mjs --webkit"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@fontsource-variable/fraunces": "5.3.2",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "astro": "7.5.2"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "axe-core": "4.14.1",
+    "playwright-core": "1.66.1"
+  }
+}

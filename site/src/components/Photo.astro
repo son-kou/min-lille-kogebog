@@ -1,0 +1,23 @@
+---
+import { type SiteImage, SIZES, licenseLabel } from '../lib/images';
+import { url } from '../lib/recipes';
+interface Props { image: SiteImage; sizes?: string; eager?: boolean; caption?: boolean; class?: string; decorative?: boolean; dish?: boolean }
+const { image: im, sizes = '(min-width: 900px) 33vw, 100vw', eager = false, caption = false, class: cls, decorative = false, dish = false } = Astro.props;
+// Files are named by size step; the actual width is min(step, original width). Skip steps that add nothing.
+const steps: [number, number][] = [];
+for (const st of SIZES) { const w = Math.min(st, im.width); if (!steps.some(([, a]) => a === w)) steps.push([st, w]); }
+const srcset = steps.map(([st, w]) => `${url(`/img/${im.file}-${st}.webp`)} ${w}w`).join(', ');
+const largest = steps[steps.length - 1][0];
+---
+<figure class:list={['photo', cls]}>
+  <img src={url(`/img/${im.file}-${largest}.webp`)} srcset={srcset} sizes={sizes} width={im.width} height={im.height}
+    alt={decorative ? '' : im.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : undefined} />
+  {caption && (
+    <figcaption>Illustrationsfoto{dish || im.role === 'dish' ? ' af retten – ikke dit eget billede' : ''}. Foto: {im.creator ?? 'ukendt'}, {licenseLabel(im)}{im.modified ? ', beskåret' : ''}</figcaption>
+  )}
+</figure>
+<style>
+  .photo { margin: 0; }
+  .photo img { display: block; width: 100%; height: auto; }
+  figcaption { font-size: .82rem; color: var(--brown-soft); margin-top: .35rem; }
+</style>

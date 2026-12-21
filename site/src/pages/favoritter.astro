@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Illustration from '../components/Illustration.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { allRecipes, url } from '../lib/recipes';
+const recipes = allRecipes();
+---
+<Base title="Mine favoritter" active="favs">
+  <div class="wrap">
+    <h1>Mine favoritter</h1>
+    <p style="color:var(--brown-soft)">Tryk på <em>Gem som favorit</em> på en opskrift for at samle den her. Favoritterne gemmes kun på denne enhed.</p>
+    <h2 class="visually-hidden">Gemte opskrifter</h2>
+    <div class="grid" id="favgrid">
+      {recipes.map((r) => <div class="fav-slot" data-slug={r.slug} hidden><RecipeCard recipe={r} /></div>)}
+    </div>
+    <div class="empty" id="favempty">
+      <Illustration name="heart" size="64" />
+      <p><strong>Du har ingen favoritter endnu.</strong></p>
+      <p><a href={url('/opskrifter/')}>Find en opskrift</a>, og tryk på hjertet for at gemme den.</p>
+    </div>
+    <details class="favtools">
+      <summary>Flyt favoritter til en anden enhed</summary>
+      <p>Favoritterne synkroniseres ikke automatisk. Du kan gemme dem som en lille fil og hente dem ind på en anden telefon eller computer.</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+        <button class="btn" type="button" id="export">Gem favoritter som fil</button>
+        <label class="btn" for="import">Hent favoritter fra fil</label>
+        <input type="file" id="import" accept="application/json,.json" class="visually-hidden" />
+      </div>
+      <p id="favmsg" role="status" style="margin-top:.6rem"></p>
+    </details>
+  </div>
+</Base>
+<style>
+  .fav-slot { display: contents; }
+  .fav-slot[hidden] { display: none; }
+  .favtools { margin-top: 2.5rem; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: .8rem 1.1rem; }
+  .favtools summary { cursor: pointer; font-weight: 600; min-height: 2rem; display: flex; align-items: center; }
+</style>
+<script>
+  import { getFavs, setFavs } from '../lib/client';
+  const slots = [...document.querySelectorAll<HTMLElement>('.fav-slot')];
+  const valid = new Set(slots.map((s) => s.dataset.slug!));
+  const render = () => {
+    const favs = new Set(getFavs());
+    let n = 0;
+    slots.forEach((s) => { const on = favs.has(s.dataset.slug!); s.hidden = !on; if (on) n++; });
+    document.getElementById('favempty')!.hidden = n > 0;
+  };
+  render();
+  document.addEventListener('favs-changed', render);
+  window.addEventListener('storage', render);
+  const msg = document.getElementById('favmsg')!;
+  document.getElementById('export')!.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ favoritter: getFavs() }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'mine-favoritter.json'; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  document.getElementById('import')!.addEventListener('change', async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const list: string[] = (Array.isArray(data) ? data : data.favoritter || []).filter((s: unknown) => typeof s === 'string' && valid.has(s));
+      setFavs([...getFavs(), ...list]);
+      msg.textContent = `${list.length} favoritter hentet.`;
+    } catch { msg.textContent = 'Filen kunne ikke læses.'; }
+  });
+</script>

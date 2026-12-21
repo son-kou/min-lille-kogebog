@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { allRecipes, categories, url } from '../lib/recipes';
+import Illustration from '../components/Illustration.astro';
+const n = allRecipes().length, k = categories().length;
+---
+<Base title="Om kogebogen" active="about">
+  <div class="wrap narrow">
+    <div class="om-ill" aria-hidden="true"><Illustration name="bread" size="56" /><Illustration name="herbs" size="56" /><Illustration name="rollingpin" size="56" /></div>
+    <h1>Om kogebogen</h1>
+    <p>Gennem årene har du gemt mange opskrifter på din telefon – skærmbilleder fra hjemmesider, fotos af sider i kogebøger og blade, og håndskrevne kort.</p>
+    <p>Vi har samlet dem her i én lille kogebog, så de er lette at finde, når du står i køkkenet. Ingredienser og mængder er skrevet ned efter dine egne billeder, og fremgangsmåden er skrevet med vores egne ord. Hvor vi kender den oprindelige kilde, står den ved opskriften – og nogle få opskrifter viser vi kun som en henvisning til kilden.</p>
+    <p>Fotografierne er frit licenserede illustrationsbilleder fra andre fotografer – se <a href={url('/billeder/')}>Billeder</a>. De viser retter og stemninger, ikke dine egne billeder.</p>
+    <p>Lige nu rummer kogebogen <strong>{n} opskrifter</strong> i <strong>{k} kategorier</strong>. Vi har kun taget de opskrifter med, som vi kunne læse helt. Flere kan komme til senere.</p>
+    <div class="ill-divider" aria-hidden="true"><Illustration name="apple" size="40" /><Illustration name="whisk" size="40" /></div>
+    <h2>Gode at vide</h2>
+    <ul class="tips">
+      <li><strong>Søg</strong> efter navnet på en ret eller en ingrediens, du har i køleskabet.</li>
+      <li><strong>Favoritter</strong> gemmes på den telefon eller computer, du bruger.</li>
+      <li><strong>Madlavning</strong> viser ét trin ad gangen med stor skrift og holder skærmen tændt, hvor telefonen tillader det.</li>
+      <li><strong>Udskriv</strong> giver en enkel side uden menuer.</li>
+      <li>Læg kogebogen på hjemmeskærmen: Tryk på <em>Del</em> i Safari og vælg <em>Føj til hjemmeskærm</em>.</li>
+      <li>Sider, du allerede har åbnet, kan som regel også læses uden internet.</li>
+    </ul>
+    <p style="margin-top:2rem"><a class="btn" href={url('/opskrifter/')}>Gå til opskrifterne</a></p>
+  </div>
+</Base>
+<style>
+  .om-ill { display: flex; gap: .4rem; margin-bottom: .6rem; }
+  .tips { padding-left: 1.2rem; } .tips li { margin-bottom: .6rem; }
+</style>

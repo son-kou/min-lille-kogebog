@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import Illustration from '../components/Illustration.astro';
+import { images, licenseLabel, SIZES } from '../lib/images';
+import { url } from '../lib/recipes';
+const used = images;
+---
+<Base title="Billeder og kreditering">
+  <div class="wrap narrow">
+    <h1>Billeder og kreditering</h1>
+    <p>Fotografierne i kogebogen er frit licenserede billeder fra andre fotografer. De viser retter og stemninger <strong>til illustration</strong> – de er ikke dine egne billeder og ikke nødvendigvis præcis den opskrift, de står ved. Tegningerne er lavet til kogebogen.</p>
+    <p>Fotografierne er beskåret og gemt i mindre størrelser. Billeder med en CC BY-SA-licens deles videre på samme vilkår.</p>
+    <ul class="credits">
+      {used.map((i) => (
+        <li>
+          <img src={url(`/img/${i.file}-${SIZES[0]}.webp`)} width="96" height={Math.round(96 * i.height / i.width)} alt="" loading="lazy" decoding="async" />
+          <div>
+            <strong>{i.alt}</strong><br />
+            <span>“{i.title}”{i.creator ? ` – ${i.creator}` : ''} · {i.license_url ? <a href={i.license_url} rel="noopener noreferrer">{licenseLabel(i)}</a> : licenseLabel(i)}
+            {i.source_url && <> · <a href={i.source_url} rel="noopener noreferrer">kilde</a></>}{i.modified ? ' · beskåret og formindsket' : ''}</span>
+          </div>
+        </li>
+      ))}
+    </ul>
+    {used.length === 0 && <p>Ingen fotografier endnu.</p>}
+    <div class="ill-divider" aria-hidden="true"><Illustration name="herbs" size="44" /></div>
+  </div>
+</Base>
+<style>
+  .credits { list-style: none; padding: 0; display: grid; gap: .9rem; }
+  .credits li { display: grid; grid-template-columns: 96px 1fr; gap: .9rem; align-items: center; font-size: .95rem; }
+  .credits img { border-radius: 8px; object-fit: cover; width: 96px; height: 72px; }
+</style>

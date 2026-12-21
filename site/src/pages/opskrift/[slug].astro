@@ -1,0 +1,374 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import Photo from '../../components/Photo.astro';
+import { recipeImage } from '../../lib/images';
+import { allRecipes, categories, formatMinutes, slugify, url, PROVENANCE_LABEL, sourceLabel, hasSameTitle, type Recipe } from '../../lib/recipes';
+
+export function getStaticPaths() {
+  return allRecipes().map((recipe) => ({ params: { slug: recipe.slug }, props: { recipe } }));
+}
+interface Props { recipe: Recipe }
+const { recipe: r } = Astro.props;
+const catSlug = slugify(r.category);
+const baked = /kage|brød|bolle|småkage|konfekt/i.test(r.category);
+const times = [
+  ['Forberedelse', formatMinutes(r.times?.prep_minutes)],
+  [baked ? 'Bagetid' : 'Tilberedningstid', formatMinutes(r.times?.cook_minutes)],
+  ['Tid i alt', formatMinutes(r.times?.total_minutes)],
+].filter(([, v]) => v) as [string, string][];
+const OVEN_MODE: Record<string, string> = { 'alm. ovn': 'almindelig ovn', 'varmluft': 'varmluft', 'over-/undervarme': 'over-/undervarme', 'grill': 'grill' };
+const iso = (m?: number | null) => (m ? `PT${Math.floor(m / 60) ? Math.floor(m / 60) + 'H' : ''}${m % 60 ? (m % 60) + 'M' : ''}` : undefined);
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'Recipe', name: r.title, inLanguage: 'da',
+  recipeCategory: r.category, keywords: r.tags.join(', ') || undefined,
+  recipeYield: r.servings ? `${r.servings.amount}${r.servings.max ? '-' + r.servings.max : ''} ${r.servings.label}` : undefined,
+  prepTime: iso(r.times?.prep_minutes), cookTime: iso(r.times?.cook_minutes), totalTime: iso(r.times?.total_minutes),
+  recipeIngredient: r.ingredient_groups.flatMap((g) => g.items.map((i) => [i.quantity, i.unit, i.name, i.note ? `(${i.note})` : ''].filter(Boolean).join(' '))),
+  recipeInstructions: r.steps.map((s) => ({ '@type': 'HowToStep', text: s.text })),
+  isBasedOn: r.source?.url || undefined,
+};
+const usesCups = r.ingredient_groups.some((g) => g.items.some((i) => /^(kop|kopper|cup|cups|tasse)$/i.test(i.unit ?? '')));
+const cupStd = usesCups ? (r.cup_standard ?? 'unspecified') : null;
+const variantLabel = hasSameTitle(r) ? sourceLabel(r) : null;
+const heroImg = recipeImage(r);
+const scalable = r.scaling !== 'off' && !r.reference_only && !!r.servings && r.ingredient_groups.some((g) => g.items.some((i) => i.value != null && i.scalable !== false));
+const related = categories().find((c) => c.name === r.category)!.recipes.filter((x) => x.slug !== r.slug).slice(0, 3);
+const stepGroups: { group: string | null; steps: { text: string; n: number }[] }[] = [];
+r.steps.forEach((s, i) => {
+  const g = s.group ?? null;
+  if (!stepGroups.length || stepGroups[stepGroups.length - 1].group !== g) stepGroups.push({ group: g, steps: [] });
+  stepGroups[stepGroups.length - 1].steps.push({ text: s.text, n: i + 1 });
+});
+const sourceKind: Record<string, string> = {
+  website: 'Fra en hjemmeside', cookbook: 'Fra en kogebog', magazine: 'Fra et blad', newspaper: 'Fra en avis',
+  handwritten: 'Håndskreven opskrift', social: 'Fra sociale medier', packaging: 'Fra en emballage', unknown: '',
+};
+---
+<Base title={r.title} description={r.summary ?? `Opskrift på ${r.title.toLowerCase()} fra Min lille kogebog.`} bodyClass="recipe-page">
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <article class="wrap recipe" data-slug={r.slug}>
+    <nav class="crumbs" aria-label="Brødkrummer">
+      <a href={url('/kategorier/')}>Kategorier</a><span aria-hidden="true">›</span><a href={url(`/kategorier/${catSlug}/`)}>{r.category}</a>
+    </nav>
+    <header class="r-head">
+      <p class={`prov prov-${r.provenance.toLowerCase()}`}><Icon name={r.provenance === 'ORIGINAL_SAVED_RECIPE' ? 'heart' : 'sprig'} />{PROVENANCE_LABEL[r.provenance]}</p>
+      <h1>{r.title}</h1>
+      {variantLabel && <p class="variant">Version {variantLabel.startsWith('fra ') ? variantLabel : `fra ${variantLabel}`}</p>}
+      {r.original_title && r.original_title !== r.title && <p class="orig">Originaltitel: <span lang={r.source_language ?? undefined}>{r.original_title}</span></p>}
+      {r.summary && <p class="summary">{r.summary}</p>}
+      {r.inspiration_note && <p class="insp-note">{r.inspiration_note}</p>}
+      {heroImg && <Photo image={heroImg} class="r-photo no-print" sizes="(min-width: 900px) 48rem, 100vw" eager caption dish />}
+      <ul class="facts">
+        {r.servings && <li><Icon name="users" /><span><b>{r.servings.amount}{r.servings.max ? `–${r.servings.max}` : ''}</b> {r.servings.label}</span></li>}
+        {times.map(([k, v]) => <li><Icon name="clock" /><span>{k}: <b>{v}</b></span></li>)}
+        {r.times?.note && <li><Icon name="clock" /><span>{r.times.note}</span></li>}
+        {r.oven && <li><Icon name="oven" /><span><b>{r.oven.celsius} °C</b>{r.oven.mode ? `, ${OVEN_MODE[r.oven.mode] ?? r.oven.mode}` : ''}</span></li>}
+      </ul>
+      <div class="actions no-print">
+        <button class="btn" type="button" id="fav" aria-pressed="false"><Icon name="heart" /><span>Gem favorit</span></button>
+        {!r.reference_only && <button class="btn" type="button" id="cook"><Icon name="cook" />Madlavning</button>}
+        <button class="btn" type="button" onclick="window.print()"><Icon name="print" />Udskriv</button>
+      </div>
+    </header>
+
+    {r.reference_only && (
+      <section class="reference" aria-label="Henvisning til opskriften">
+        <p>Denne opskrift har du gemt fra {r.source?.name ?? 'en anden kilde'}. Af hensyn til kilden viser vi den ikke her, men du kan læse den hele hos {r.source?.name ?? 'kilden'}.</p>
+        {r.source?.url && <p><a class="btn primary" href={r.source.url} rel="noopener noreferrer" target="_blank">Se opskriften hos {r.source?.name ?? 'kilden'}</a></p>}
+      </section>
+    )}
+    <div class="r-body" hidden={r.reference_only}>
+      <section class="ingredients" aria-labelledby="ing-h">
+        <div class="ing-head">
+          <h2 id="ing-h">Ingredienser</h2>
+          {scalable && r.servings && (
+            <div class="scaler no-print" data-base={r.servings.amount}>
+              <button class="round" type="button" data-step="-1" aria-label="Færre"><Icon name="minus" /></button>
+              <output aria-live="polite" data-label={r.servings.label} data-one={r.servings.amount === 1 ? '1' : '0'}><b id="srv">{r.servings.amount}</b> <span id="srv-label">{r.servings.label}</span></output>
+              <button class="round" type="button" data-step="1" aria-label="Flere"><Icon name="plus" /></button>
+            </div>
+          )}
+        </div>
+        <p class="scale-note no-print" id="scale-note" hidden>Mængderne er omregnet fra {r.servings?.amount} {r.servings?.label}. Fremgangsmåde, formstørrelse, tider og krydderier er ikke nødvendigvis omregnet – brug dit skøn. <button type="button" class="linkish" id="scale-reset">Vis original</button></p>
+        {cupStd === 'us_cup' && <p class="cups-note">Opskriften bruger amerikanske kopmål (cups): 1 kop svarer til ca. 2,4 dl.</p>}
+        {cupStd === 'unspecified' && <p class="cups-note">Kilden angiver mængder i kopper uden at oplyse, hvor stor koppen er. Mængderne er gengivet som i kilden.</p>}
+        {r.ingredient_groups.map((g, gi) => (
+          <div class="ing-group">
+            {g.title && <h3>{g.title}</h3>}
+            <ul>
+              {g.items.map((it, ii) => {
+                const id = `i-${gi}-${ii}`;
+                return (
+                  <li>
+                    <input type="checkbox" id={id} />
+                    <label for={id}>
+                      <span class="qty" data-orig={it.quantity ?? ''} data-value={it.value ?? ''} data-max={it.value_max ?? ''}
+                        data-scalable={it.scalable === false ? '0' : '1'}>{it.quantity ?? ''}</span>{it.quantity ? ' ' : ''}{it.unit && <span class="unit">{it.unit}</span>}{it.unit ? ' ' : ''}<span class="name">{it.name}</span>{it.note && <span class="note">, {it.note}</span>}
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </section>
+
+      <section class="method" aria-labelledby="met-h">
+        <h2 id="met-h">Fremgangsmåde</h2>
+        {stepGroups.map((sg) => (
+          <div>
+            {sg.group && <h3>{sg.group}</h3>}
+            <ol>
+              {sg.steps.map((s) => <li value={s.n}><button type="button" class="step" aria-pressed="false"><span class="num" aria-hidden="true">{s.n}</span><span class="txt">{s.text}</span></button></li>)}
+            </ol>
+          </div>
+        ))}
+        {r.supplement_note && <p class="supplement">{r.supplement_note}</p>}
+        {r.notes && r.notes.length > 0 && (
+          <aside class="notes">
+            <h3>Gode råd</h3>
+            {r.notes.map((n) => <p>{n}</p>)}
+          </aside>
+        )}
+        {(r.source?.name || r.source?.url || (r.source?.kind && sourceKind[r.source.kind])) && (
+          <p class="source">
+            {r.source?.kind && sourceKind[r.source.kind] && <span>{sourceKind[r.source.kind]}</span>}
+            {r.source?.name && <span>Kilde: {r.source.url ? <a href={r.source.url} rel="noopener noreferrer" target="_blank">{r.source.name}</a> : r.source.name}</span>}
+            {!r.source?.name && r.source?.url && <span><a href={r.source.url} rel="noopener noreferrer" target="_blank">Original kilde</a></span>}
+          </p>
+        )}
+      </section>
+    </div>
+
+    {related.length > 0 && (
+      <section class="section no-print" aria-labelledby="rel-h">
+        <h2 id="rel-h">Mere fra {r.category.toLowerCase()}</h2>
+        <div class="grid">{related.map((x) => <RecipeCard recipe={x} showCategory={false} />)}</div>
+      </section>
+    )}
+  </article>
+
+  <div class="cookmode" id="cookmode" role="dialog" aria-modal="true" aria-labelledby="cm-title" hidden>
+    <div class="cm-top">
+      <p id="cm-title">{r.title}</p>
+      <button class="round" type="button" id="cm-close" aria-label="Luk madlavning"><Icon name="close" /></button>
+    </div>
+    <p class="cm-count" id="cm-count"></p>
+    <p class="cm-step" id="cm-step" aria-live="polite"></p>
+    <p class="cm-wake" id="cm-wake" hidden>Skærmen holdes tændt, mens du laver mad.</p>
+    <div class="cm-nav">
+      <button class="btn" type="button" id="cm-prev"><Icon name="arrowLeft" />Forrige</button>
+      <button class="btn primary" type="button" id="cm-next"><span id="cm-next-label">Næste</span><Icon name="arrowRight" /></button>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .crumbs { display: flex; gap: .45rem; flex-wrap: wrap; font-size: .98rem; color: var(--brown-soft); margin-bottom: .8rem; }
+  .crumbs a { color: var(--sage-ink); }
+  .r-head { max-width: 48rem; }
+  .r-head h1 { overflow-wrap: anywhere; }
+  .prov { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 .5rem; font-size: .95rem; font-weight: 600; color: var(--terra-ink); }
+  .prov :global(svg) { width: 1.05rem; height: 1.05rem; }
+  .prov-original_saved_recipe :global(svg) { fill: var(--terra); stroke: var(--terra); }
+  .prov-recovered_original_recipe, .prov-curated_inspiration_recipe { color: var(--sage-ink); }
+  .insp-note { background: var(--paper); border-left: 3px solid var(--honey); padding: .6rem .9rem; border-radius: 0 10px 10px 0; color: var(--brown-soft); max-width: 40rem; }
+  .supplement { margin-top: 1.4rem; font-size: .98rem; color: var(--brown-soft); border-top: 1px dashed var(--line); padding-top: .8rem; }
+  .r-head :global(.r-photo) { margin: 1rem 0 .4rem; }
+  .r-head :global(.r-photo img) { border-radius: 16px; aspect-ratio: 4 / 3; object-fit: cover; max-height: 26rem; }
+  .variant { margin: -.2rem 0 .6rem; color: var(--brown-soft); font-size: 1rem; }
+  .reference { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 1.3rem 1.2rem; max-width: 40rem; }
+  .orig { color: var(--brown-soft); font-style: italic; margin-top: -.3rem; }
+  .summary { font-size: 1.18rem; color: var(--brown-soft); }
+  .facts { list-style: none; padding: .7rem 0; margin: 1rem 0 1.2rem; display: flex; flex-wrap: wrap; gap: .4rem 1.3rem;
+    border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts li { display: inline-flex; align-items: center; gap: .4rem; font-size: 1rem; }
+  .facts :global(svg) { width: 1.15rem; height: 1.15rem; color: var(--sage-ink); flex: none; }
+  .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+  @media (max-width: 560px) {
+    .actions { display: grid; grid-template-columns: 1.3fr 1fr 1fr; }
+    .actions .btn { flex-direction: column; gap: .15rem; padding: .5rem .3rem; border-radius: 14px; font-size: .9rem; line-height: 1.2; min-height: 3.6rem; }
+  }
+
+  .r-body { display: grid; gap: 2rem; margin-top: 2rem; }
+  @media (min-width: 900px) { .r-body { grid-template-columns: minmax(18rem, 2fr) 3fr; gap: 3rem; align-items: start; }
+    .ingredients { position: sticky; top: 5rem; } }
+
+  .ingredients {
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px; padding: 1.2rem 1.15rem 1rem;
+    box-shadow: var(--shadow);
+  }
+  .ing-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; margin-bottom: .5rem; }
+  .ing-head h2 { margin: 0; }
+  .scaler { display: inline-flex; align-items: center; gap: .4rem; background: var(--linen); border-radius: 99px; padding: .2rem; }
+  .scaler output { min-width: 6.5rem; text-align: center; font-size: 1rem; }
+  .round {
+    width: var(--tap); height: var(--tap); border-radius: 50%; border: 1.5px solid var(--line); background: var(--paper);
+    display: grid; place-items: center; cursor: pointer; color: var(--brown); padding: 0;
+  }
+  .round:hover { border-color: var(--sage); }
+  .round :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .scale-note { font-size: .95rem; background: var(--honey-soft); border-radius: 10px; padding: .55rem .8rem; }
+  .cups-note { font-size: .95rem; color: var(--brown-soft); background: var(--linen); border-radius: 10px; padding: .5rem .8rem; }
+  .linkish { background: none; border: 0; color: var(--terra-ink); text-decoration: underline; font: inherit; cursor: pointer; padding: 0; }
+  .ing-group h3 { font-family: var(--sans); font-weight: 700; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--sage-ink); margin: 1.1rem 0 .3rem; }
+  .ing-group ul { list-style: none; margin: 0; padding: 0; }
+  .ing-group li { display: flex; align-items: flex-start; gap: .65rem; padding: .45rem 0; border-bottom: 1px dashed var(--line); }
+  .ing-group li:last-child { border-bottom: 0; }
+  .ing-group input {
+    appearance: none; -webkit-appearance: none; flex: none; width: 1.45rem; height: 1.45rem; margin: .12rem 0 0;
+    border: 1.8px solid #a89a86; border-radius: 6px; background: #fff; cursor: pointer; display: grid; place-items: center;
+  }
+  .ing-group input:checked { background: var(--sage-ink); border-color: var(--sage-ink); }
+  .ing-group input:checked::after { content: ''; width: .4rem; height: .75rem; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-1px, -1px); }
+  .ing-group label { cursor: pointer; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .ing-group input:checked + label { color: #8f8377; text-decoration: line-through; text-decoration-color: #b9ad9e; }
+  .qty, .unit { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .qty:empty { display: none; }
+  .qty.scaled { color: var(--terra-ink); }
+  .note { color: var(--brown-soft); }
+
+  .method ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .method h3 { margin: 1.4rem 0 .6rem; }
+  .step {
+    display: flex; gap: .9rem; width: 100%; text-align: left; background: transparent; border: 1px solid transparent;
+    border-radius: 14px; padding: .7rem .75rem; font: inherit; color: inherit; cursor: pointer; line-height: 1.65;
+  }
+  .step:hover { background: var(--paper); border-color: var(--line); }
+  .step .num {
+    flex: none; width: 2rem; height: 2rem; border-radius: 50%; background: var(--sage-soft); color: var(--sage-ink);
+    display: grid; place-items: center; font-weight: 700; font-family: var(--serif); margin-top: .1rem;
+  }
+  .step[aria-pressed='true'] { opacity: .55; }
+  .step[aria-pressed='true'] .num { background: var(--sage-ink); color: #fff; }
+  .notes { margin-top: 1.8rem; background: var(--honey-soft); border-radius: 16px; padding: 1rem 1.2rem .3rem; }
+  .notes h3 { font-size: 1.1rem; }
+  .source { margin-top: 1.6rem; color: var(--brown-soft); font-size: .98rem; display: flex; flex-wrap: wrap; gap: .2rem 1.2rem; }
+
+  .cookmode {
+    position: fixed; inset: 0; z-index: 100; background: var(--cream); display: flex; flex-direction: column;
+    padding: max(1rem, env(safe-area-inset-top)) 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+  }
+  .cookmode[hidden] { display: none; }
+  .cm-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .cm-top p { margin: 0; font-family: var(--serif); font-size: 1.15rem; color: var(--brown-soft); }
+  .cm-count { margin: 1.5rem 0 .5rem; color: var(--sage-ink); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .95rem; }
+  .cm-step { flex: 1; font-size: clamp(1.5rem, 5.4vw, 2.4rem); line-height: 1.45; font-family: var(--serif); overflow-y: auto; margin: 0; }
+  .cm-wake { color: var(--brown-soft); font-size: .95rem; }
+  .cm-nav { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  .cm-nav .btn { min-height: 3.6rem; font-size: 1.15rem; }
+
+  @media print {
+    .recipe-page :global(.site-header), .recipe-page :global(.site-footer), .recipe-page :global(.bottom-nav),
+    .recipe-page :global(.fixture-banner), .no-print, .crumbs { display: none !important; }
+    .r-body { display: grid; grid-template-columns: 2fr 3fr; gap: 1.5rem; margin-top: 1rem; }
+    .ingredients { position: static; box-shadow: none; border: 0; padding: 0; background: none; }
+    .ing-group input { width: .9rem; height: .9rem; border-width: 1px; }
+    .step { padding: .2rem 0; } .step .num { width: 1.4rem; height: 1.4rem; font-size: .8rem; }
+    .facts li { border: 0; padding: 0 .6rem 0 0; }
+    .notes { background: none; border: 1px solid #ccc; }
+  }
+</style>
+
+<script>
+  import { isFav, toggleFav, formatQty } from '../../lib/client';
+  const slug = (document.querySelector('.recipe') as HTMLElement).dataset.slug!;
+
+  // Favourite toggle (stored on this device)
+  const fav = document.getElementById('fav') as HTMLButtonElement;
+  const favLabel = fav.querySelector('span')!;
+  const paintFav = () => {
+    const on = isFav(slug);
+    fav.setAttribute('aria-pressed', String(on));
+    favLabel.textContent = on ? 'Gemt' : 'Gem favorit';
+  };
+  fav.addEventListener('click', () => { toggleFav(slug); paintFav(); });
+  paintFav();
+
+  // Ingredient checklist kept for this browser session
+  const ckKey = `mlk:tjek:${slug}`;
+  const boxes = [...document.querySelectorAll<HTMLInputElement>('.ing-group input')];
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(ckKey) || '[]');
+    boxes.forEach((b) => { b.checked = saved.includes(b.id); });
+  } catch {}
+  boxes.forEach((b) => b.addEventListener('change', () => {
+    try { sessionStorage.setItem(ckKey, JSON.stringify(boxes.filter((x) => x.checked).map((x) => x.id))); } catch {}
+  }));
+
+  // Steps can be ticked off
+  document.querySelectorAll<HTMLButtonElement>('.step').forEach((s) =>
+    s.addEventListener('click', () => s.setAttribute('aria-pressed', String(s.getAttribute('aria-pressed') !== 'true'))));
+
+  // Serving adjustment: only scales parseable, scalable amounts; original always recoverable.
+  const scaler = document.querySelector<HTMLElement>('.scaler');
+  if (scaler) {
+    const base = parseFloat(scaler.dataset.base!);
+    let current = base;
+    const out = document.getElementById('srv')!;
+    const note = document.getElementById('scale-note')!;
+    const qtys = [...document.querySelectorAll<HTMLElement>('.qty')];
+    const step = base >= 20 ? Math.max(1, Math.round(base / 10)) : 1;
+    const outEl = scaler.querySelector('output') as HTMLElement;
+    const lbl = document.getElementById('srv-label')!;
+    const render = () => {
+      out.textContent = String(current);
+      // Danish plurals can't be generated safely: for a yield of 1 (e.g. "1 kage") show multiples of the recipe.
+      if (outEl.dataset.one === '1') lbl.textContent = current === 1 ? outEl.dataset.label! : 'gange opskriften';
+      const f = current / base;
+      note.hidden = f === 1;
+      for (const q of qtys) {
+        const v = parseFloat(q.dataset.value || '');
+        if (f === 1 || isNaN(v) || q.dataset.scalable === '0') { q.textContent = q.dataset.orig || ''; q.classList.remove('scaled'); continue; }
+        const max = parseFloat(q.dataset.max || '');
+        q.textContent = isNaN(max) ? formatQty(v * f) : `${formatQty(v * f)}-${formatQty(max * f)}`;
+        q.classList.add('scaled');
+        q.title = `Original: ${q.dataset.orig}`;
+      }
+    };
+    scaler.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => {
+      current = Math.max(step, Math.min(base * 6, current + step * parseInt(b.dataset.step!)));
+      render();
+    }));
+    document.getElementById('scale-reset')!.addEventListener('click', () => { current = base; render(); });
+  }
+
+  // Cooking mode with enlarged steps and screen wake lock where supported
+  const steps = [...document.querySelectorAll<HTMLElement>('.step .txt')].map((e) => e.textContent || '');
+  const cm = document.getElementById('cookmode')!;
+  const cmStep = document.getElementById('cm-step')!;
+  const cmCount = document.getElementById('cm-count')!;
+  const prev = document.getElementById('cm-prev') as HTMLButtonElement;
+  const next = document.getElementById('cm-next') as HTMLButtonElement;
+  let idx = 0;
+  let lock: any = null;
+  const show = () => {
+    cmStep.textContent = steps[idx];
+    cmCount.textContent = `Trin ${idx + 1} af ${steps.length}`;
+    prev.disabled = idx === 0;
+    document.getElementById('cm-next-label')!.textContent = idx === steps.length - 1 ? 'Færdig' : 'Næste';
+  };
+  async function wake() {
+    try {
+      if ('wakeLock' in navigator) {
+        lock = await (navigator as any).wakeLock.request('screen');
+        document.getElementById('cm-wake')!.hidden = false;
+      }
+    } catch { lock = null; }
+  }
+  const open = () => { idx = 0; show(); cm.hidden = false; document.body.style.overflow = 'hidden'; wake(); next.focus(); };
+  const close = () => { cm.hidden = true; document.body.style.overflow = ''; lock?.release?.(); lock = null; document.getElementById('cook')?.focus(); };
+  document.getElementById('cook')?.addEventListener('click', open);
+  document.getElementById('cm-close')!.addEventListener('click', close);
+  prev.addEventListener('click', () => { if (idx > 0) { idx--; show(); } });
+  next.addEventListener('click', () => { if (idx < steps.length - 1) { idx++; show(); } else close(); });
+  document.addEventListener('keydown', (e) => {
+    if (cm.hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowRight') next.click();
+    if (e.key === 'ArrowLeft') prev.click();
+  });
+  document.addEventListener('visibilitychange', () => { if (!cm.hidden && document.visibilityState === 'visible' && !lock) wake(); });
+</script>

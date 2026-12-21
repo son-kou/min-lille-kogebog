@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import { categories, url } from '../../lib/recipes';
+import { motifFor } from '../../lib/motifs';
+import Photo from '../../components/Photo.astro';
+import { categoryImage } from '../../lib/images';
+const cats = categories();
+---
+<Base title="Kategorier" active="cats">
+  <div class="wrap">
+    <h1>Kategorier</h1>
+    <p style="color:var(--brown-soft)">Opskrifterne er sorteret efter, hvad de bruges til.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(min(44%,16rem),1fr));gap:.7rem">
+      {cats.filter((c) => categoryImage(c.name)).map((c) => {
+          const im = categoryImage(c.name)!;
+          return (
+            <a class="cat-card photo-card" href={url(`/kategorier/${c.slug}/`)}>
+              <Photo image={im} class="cat-photo" sizes="(min-width: 900px) 22vw, 46vw" decorative />
+              <span class="cat-label"><span class="motif"><Icon name={motifFor(c.name)} /></span><span><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'opskrift' : 'opskrifter'}</small></span></span>
+            </a>
+          );
+        })}
+      </div>
+      <div class="grid cats cats-rest">
+        {cats.filter((c) => !categoryImage(c.name)).map((c) => (
+          <a class="cat-card" href={url(`/kategorier/${c.slug}/`)}>
+            <span class="motif"><Icon name={motifFor(c.name)} /></span>
+            <span><strong>{c.name}</strong><small>{c.count} {c.count === 1 ? 'opskrift' : 'opskrifter'}</small></span>
+          </a>
+        ))}
+    </div>
+  </div>
+</Base>

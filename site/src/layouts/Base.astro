@@ -1,0 +1,69 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { url, usesFixtures } from '../lib/recipes';
+
+interface Props { title?: string; description?: string; active?: 'home' | 'all' | 'cats' | 'favs' | 'about' | null; bodyClass?: string }
+const { title, description = 'En lille kogebog fyldt med dine egne opskriftsfund, gemt gennem årene.', active = null, bodyClass } = Astro.props;
+const fullTitle = title ? `${title} · Min lille kogebog` : 'Min lille kogebog';
+const nav = [
+  { key: 'home', href: url('/'), label: 'Forside', icon: 'home' },
+  { key: 'all', href: url('/opskrifter/'), label: 'Opskrifter', icon: 'book' },
+  { key: 'cats', href: url('/kategorier/'), label: 'Kategorier', icon: 'grid' },
+  { key: 'favs', href: url('/favoritter/'), label: 'Favoritter', icon: 'heart' },
+];
+const fixtures = usesFixtures();
+---
+<!doctype html>
+<html lang="da">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#faf6ed" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="same-origin" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('/apple-touch-icon.png')} />
+    <link rel="manifest" href={url('/manifest.webmanifest')} />
+    <meta name="apple-mobile-web-app-title" content="Kogebog" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+  </head>
+  <body class={bodyClass} data-base={import.meta.env.BASE_URL.replace(/\/?$/, "/")}>
+    <a class="skip" href="#indhold">Gå til indhold</a>
+    {fixtures && <div class="fixture-banner" role="note">Testversion med opdigtede eksempler – ikke de rigtige opskrifter</div>}
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={url('/')}><Icon name="sprig" />Min lille kogebog</a>
+        <nav class="top-nav" aria-label="Hovedmenu">
+          {nav.slice(1).map((n) => <a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>)}
+          <a href={url('/om/')} aria-current={active === 'about' ? 'page' : undefined}>Om</a>
+        </nav>
+      </div>
+    </header>
+    <main id="indhold">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>Min lille kogebog · Jul 2026</span>
+        <span><a href={url('/om/')}>Om kogebogen</a> · <a href={url('/billeder/')}>Billeder</a></span>
+      </div>
+    </footer>
+    <nav class="bottom-nav" aria-label="Hovedmenu">
+      {nav.map((n) => (
+        <a href={n.href} aria-current={active === n.key ? 'page' : undefined}><Icon name={n.icon} />{n.label}</a>
+      ))}
+    </nav>
+    <script>
+      import { initFavMarks } from '../lib/client';
+      initFavMarks();
+      if ('serviceWorker' in navigator && location.protocol === 'https:') {
+        const base = document.body.dataset.base || '/';
+        navigator.serviceWorker.register(base + 'sw.js').catch(() => {});
+      }
+    </script>
+  </body>
+</html>

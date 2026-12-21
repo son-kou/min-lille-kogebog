@@ -1,0 +1,870 @@
+{
+ "_comment": "SYNTHETIC FIXTURES FOR DEVELOPMENT ONLY. Not from the family collection. Release builds refuse these.",
+ "recipes": [
+  {
+   "id": "r-testdata-aeblekage",
+   "slug": "testdata-aeblekage",
+   "title": "Testdata: Gammeldags æblekage",
+   "summary": null,
+   "category": "Kager og desserter",
+   "tags": [
+    "jul",
+    "æbler"
+   ],
+   "servings": {
+    "amount": 6,
+    "label": "personer"
+   },
+   "times": {
+    "prep_minutes": 30,
+    "cook_minutes": 15,
+    "total_minutes": 45
+   },
+   "oven": null,
+   "ingredient_groups": [
+    {
+     "title": "Æblemos",
+     "items": [
+      {
+       "quantity": "1",
+       "unit": "kg",
+       "name": "æbler",
+       "note": "syrlige",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "dl",
+       "name": "sukker",
+       "value": 1
+      },
+      {
+       "quantity": "½",
+       "unit": "stk.",
+       "name": "vaniljestang",
+       "value": 0.5
+      }
+     ]
+    },
+    {
+     "title": "Drys",
+     "items": [
+      {
+       "quantity": "100",
+       "unit": "g",
+       "name": "makronsmuldrer",
+       "value": 100
+      },
+      {
+       "quantity": "50",
+       "unit": "g",
+       "name": "smør",
+       "value": 50
+      },
+      {
+       "quantity": "2,5",
+       "unit": "dl",
+       "name": "piskefløde",
+       "value": 2.5
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Skræl æblerne og skær dem i stykker."
+    },
+    {
+     "text": "Kog æblerne med sukker og vanilje til mos, ca. 15 minutter. Lad mosen køle af."
+    },
+    {
+     "text": "Rist makronerne i smørret på en pande."
+    },
+    {
+     "text": "Læg mos og makroner lagvis i en skål og pynt med flødeskum."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA — ikke en rigtig opskrift fra samlingen."
+   ],
+   "source": {
+    "name": null,
+    "url": null,
+    "kind": "handwritten"
+   },
+   "collected_year": 2019,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-boller-i-karry",
+   "slug": "testdata-boller-i-karry",
+   "title": "Testdata: Boller i karry",
+   "summary": null,
+   "category": "Aftensmad",
+   "tags": [
+    "klassiker"
+   ],
+   "servings": {
+    "amount": 4,
+    "label": "personer"
+   },
+   "times": {
+    "total_minutes": 50
+   },
+   "oven": null,
+   "ingredient_groups": [
+    {
+     "title": "Kødboller",
+     "items": [
+      {
+       "quantity": "500",
+       "unit": "g",
+       "name": "hakket svinekød",
+       "value": 500
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "løg",
+       "note": "finthakket",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "æg",
+       "value": 1
+      },
+      {
+       "quantity": "3",
+       "unit": "spsk.",
+       "name": "hvedemel",
+       "value": 3
+      },
+      {
+       "quantity": "1",
+       "unit": "tsk.",
+       "name": "salt",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "title": "Karrysauce",
+     "items": [
+      {
+       "quantity": "2",
+       "unit": "spsk.",
+       "name": "smør",
+       "value": 2
+      },
+      {
+       "quantity": "1-2",
+       "unit": "spsk.",
+       "name": "karry",
+       "value": 1,
+       "value_max": 2
+      },
+      {
+       "quantity": "3",
+       "unit": "spsk.",
+       "name": "hvedemel",
+       "value": 3
+      },
+      {
+       "quantity": "5",
+       "unit": "dl",
+       "name": "bouillon",
+       "value": 5
+      },
+      {
+       "quantity": "1",
+       "unit": "dl",
+       "name": "fløde",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Rør farsen af kød, løg, æg, mel og salt."
+    },
+    {
+     "text": "Form små boller med en ske og kog dem i letsaltet vand i ca. 8 minutter."
+    },
+    {
+     "text": "Smelt smør, rist karryen kort, og rør melet i."
+    },
+    {
+     "text": "Spæd med bouillon og fløde under omrøring, og kog sovsen igennem."
+    },
+    {
+     "text": "Kom kødbollerne i sovsen og server med ris."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": null,
+   "collected_year": 2021,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-rugbroed",
+   "slug": "testdata-rugbroed",
+   "title": "Testdata: Rugbrød med kerner",
+   "summary": null,
+   "category": "Brød og bagværk",
+   "tags": [
+    "brød"
+   ],
+   "servings": {
+    "amount": 1,
+    "label": "brød"
+   },
+   "times": {
+    "prep_minutes": 20,
+    "cook_minutes": 105,
+    "total_minutes": null,
+    "note": "+ hævetid 8-12 timer"
+   },
+   "oven": {
+    "celsius": 180,
+    "mode": "alm. ovn"
+   },
+   "ingredient_groups": [
+    {
+     "items": [
+      {
+       "quantity": "1",
+       "unit": "l",
+       "name": "kærnemælk",
+       "value": 1
+      },
+      {
+       "quantity": "25",
+       "unit": "g",
+       "name": "gær",
+       "value": 25
+      },
+      {
+       "quantity": "500",
+       "unit": "g",
+       "name": "rugmel",
+       "value": 500
+      },
+      {
+       "quantity": "200",
+       "unit": "g",
+       "name": "hvedemel",
+       "value": 200
+      },
+      {
+       "quantity": "250",
+       "unit": "g",
+       "name": "blandede kerner",
+       "value": 250
+      },
+      {
+       "quantity": "1",
+       "unit": "spsk.",
+       "name": "salt",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "knsp.",
+       "name": "sukker",
+       "value": 1,
+       "scalable": false
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Opløs gæren i lunken kærnemælk."
+    },
+    {
+     "text": "Rør resten af ingredienserne i, og hæld dejen i en smurt rugbrødsform."
+    },
+    {
+     "text": "Lad brødet hæve tildækket i 8-12 timer."
+    },
+    {
+     "text": "Bag brødet ved 180 °C i ca. 1 time og 45 minutter."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": null,
+   "collected_year": 2018,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-risalamande",
+   "slug": "testdata-risalamande",
+   "title": "Testdata: Risalamande",
+   "summary": null,
+   "category": "Jul og højtider",
+   "tags": [
+    "jul",
+    "dessert"
+   ],
+   "servings": {
+    "amount": 8,
+    "label": "personer"
+   },
+   "times": {
+    "total_minutes": 60,
+    "note": "+ afkøling"
+   },
+   "oven": null,
+   "ingredient_groups": [
+    {
+     "title": "Risengrød",
+     "items": [
+      {
+       "quantity": "2",
+       "unit": "dl",
+       "name": "grødris",
+       "value": 2
+      },
+      {
+       "quantity": "1",
+       "unit": "l",
+       "name": "sødmælk",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "vaniljestang",
+       "value": 1
+      }
+     ]
+    },
+    {
+     "title": "Til risalamande",
+     "items": [
+      {
+       "quantity": "100",
+       "unit": "g",
+       "name": "mandler",
+       "note": "hakkede",
+       "value": 100
+      },
+      {
+       "quantity": "2",
+       "unit": "spsk.",
+       "name": "sukker",
+       "value": 2
+      },
+      {
+       "quantity": "4",
+       "unit": "dl",
+       "name": "piskefløde",
+       "value": 4
+      }
+     ]
+    },
+    {
+     "title": "Kirsebærsauce",
+     "items": [
+      {
+       "quantity": "1",
+       "unit": "glas",
+       "name": "kirsebær i sirup",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "spsk.",
+       "name": "majsstivelse",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Kog risene i mælken med vanilje i ca. 40 minutter under jævnlig omrøring. Lad grøden køle helt af."
+    },
+    {
+     "text": "Rør mandler og sukker i grøden."
+    },
+    {
+     "text": "Pisk fløden let og vend den i."
+    },
+    {
+     "text": "Varm kirsebærsaucen og jævn den med majsstivelse udrørt i lidt vand."
+    }
+   ],
+   "notes": [
+    "Husk den hele mandel til mandelgaven.",
+    "SYNTETISK TESTDATA."
+   ],
+   "source": {
+    "name": "Testkilde",
+    "url": "https://example.org/testdata",
+    "kind": "website"
+   },
+   "collected_year": 2020,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "RECOVERED_ORIGINAL_RECIPE",
+   "inspiration_note": "Du gemte et skærmbillede med første del af opskriften. Resten er hentet fra den samme kilde.",
+   "supplement_note": "Kirsebærsaucen er tilføjet fra den oprindelige kilde."
+  },
+  {
+   "id": "r-testdata-tomatsuppe",
+   "slug": "testdata-tomatsuppe",
+   "title": "Testdata: Tomatsuppe med basilikum",
+   "summary": null,
+   "category": "Supper",
+   "tags": [
+    "vegetar"
+   ],
+   "servings": {
+    "amount": 4,
+    "label": "personer"
+   },
+   "times": {
+    "total_minutes": 35
+   },
+   "oven": null,
+   "ingredient_groups": [
+    {
+     "items": [
+      {
+       "quantity": "2",
+       "unit": "spsk.",
+       "name": "olivenolie",
+       "value": 2
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "løg",
+       "value": 1
+      },
+      {
+       "quantity": "2",
+       "unit": "fed",
+       "name": "hvidløg",
+       "value": 2
+      },
+      {
+       "quantity": "2",
+       "unit": "dåser",
+       "name": "hakkede tomater",
+       "value": 2
+      },
+      {
+       "quantity": "5",
+       "unit": "dl",
+       "name": "grøntsagsbouillon",
+       "value": 5
+      },
+      {
+       "quantity": null,
+       "unit": null,
+       "name": "salt og peber",
+       "note": "efter smag",
+       "scalable": false
+      },
+      {
+       "quantity": "1",
+       "unit": "bundt",
+       "name": "basilikum",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Svits løg og hvidløg i olien uden at de tager farve."
+    },
+    {
+     "text": "Tilsæt tomater og bouillon og lad suppen simre i 20 minutter."
+    },
+    {
+     "text": "Blend suppen glat og smag til med salt og peber."
+    },
+    {
+     "text": "Server med frisk basilikum."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": null,
+   "collected_year": 2022,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-vaniljekranse",
+   "slug": "testdata-vaniljekranse",
+   "title": "Testdata: Vaniljekranse",
+   "summary": null,
+   "category": "Jul og højtider",
+   "tags": [
+    "jul",
+    "småkager"
+   ],
+   "servings": {
+    "amount": 80,
+    "max": 100,
+    "label": "stk."
+   },
+   "times": {
+    "total_minutes": 90
+   },
+   "oven": {
+    "celsius": 200,
+    "mode": "alm. ovn"
+   },
+   "ingredient_groups": [
+    {
+     "items": [
+      {
+       "quantity": "375",
+       "unit": "g",
+       "name": "hvedemel",
+       "value": 375
+      },
+      {
+       "quantity": "250",
+       "unit": "g",
+       "name": "smør",
+       "value": 250
+      },
+      {
+       "quantity": "250",
+       "unit": "g",
+       "name": "sukker",
+       "value": 250
+      },
+      {
+       "quantity": "100",
+       "unit": "g",
+       "name": "mandler",
+       "note": "fintmalede",
+       "value": 100
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "æg",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "vaniljestang",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Ælt alle ingredienser sammen til en smidig dej."
+    },
+    {
+     "text": "Lad dejen hvile koldt i 1 time."
+    },
+    {
+     "text": "Sprøjt dejen ud i stænger og form dem til kranse."
+    },
+    {
+     "text": "Bag kransene ved 200 °C i 6-8 minutter, til de er lysegyldne."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": null,
+   "collected_year": 2017,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-kartoffelsalat",
+   "slug": "testdata-kartoffelsalat",
+   "title": "Testdata: Kold kartoffelsalat",
+   "summary": null,
+   "category": "Tilbehør",
+   "tags": [
+    "sommer"
+   ],
+   "servings": {
+    "amount": 4,
+    "label": "personer"
+   },
+   "times": {
+    "total_minutes": 20
+   },
+   "oven": null,
+   "ingredient_groups": [
+    {
+     "items": [
+      {
+       "quantity": "1",
+       "unit": "kg",
+       "name": "nye kartofler",
+       "note": "kogte",
+       "value": 1
+      },
+      {
+       "quantity": "1,5",
+       "unit": "dl",
+       "name": "creme fraiche 18 %",
+       "value": 1.5
+      },
+      {
+       "quantity": "2",
+       "unit": "spsk.",
+       "name": "mayonnaise",
+       "value": 2
+      },
+      {
+       "quantity": "1",
+       "unit": "bundt",
+       "name": "purløg",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "tsk.",
+       "name": "sennep",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Skær de kolde kartofler i skiver."
+    },
+    {
+     "text": "Rør creme fraiche, mayonnaise og sennep sammen."
+    },
+    {
+     "text": "Vend kartoflerne i dressingen og drys med purløg."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": null,
+   "collected_year": 2023,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-gloegg",
+   "slug": "testdata-gloegg",
+   "title": "Testdata: Hjemmelavet gløgg",
+   "summary": null,
+   "category": "Drikkevarer",
+   "tags": [
+    "jul"
+   ],
+   "servings": {
+    "amount": 6,
+    "label": "glas"
+   },
+   "times": {
+    "total_minutes": 75
+   },
+   "oven": null,
+   "ingredient_groups": [
+    {
+     "items": [
+      {
+       "quantity": "1",
+       "unit": "fl.",
+       "name": "rødvin",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "dl",
+       "name": "sukker",
+       "value": 1
+      },
+      {
+       "quantity": "2",
+       "unit": "stk.",
+       "name": "kanelstænger",
+       "value": 2
+      },
+      {
+       "quantity": "5",
+       "unit": "stk.",
+       "name": "nelliker",
+       "value": 5
+      },
+      {
+       "quantity": "1",
+       "unit": "stk.",
+       "name": "appelsin",
+       "note": "skrællen",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "dl",
+       "name": "rosiner",
+       "value": 1
+      },
+      {
+       "quantity": "1",
+       "unit": "dl",
+       "name": "hakkede mandler",
+       "value": 1
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Varm vin, sukker og krydderier op uden at det koger."
+    },
+    {
+     "text": "Lad gløggen trække i mindst 1 time."
+    },
+    {
+     "text": "Si krydderierne fra, og server varm med rosiner og mandler."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": null,
+   "collected_year": null,
+   "status": "VERIFIED",
+   "is_synthetic_fixture": true,
+   "provenance": "ORIGINAL_SAVED_RECIPE"
+  },
+  {
+   "id": "r-testdata-citronmaane",
+   "slug": "testdata-citronmaane",
+   "title": "Testdata: Citronmåne",
+   "summary": null,
+   "category": "Kager og desserter",
+   "tags": [
+    "kage",
+    "citron"
+   ],
+   "servings": {
+    "amount": 12,
+    "label": "stykker"
+   },
+   "times": {
+    "total_minutes": 70
+   },
+   "oven": {
+    "celsius": 175,
+    "mode": "alm. ovn"
+   },
+   "ingredient_groups": [
+    {
+     "title": "Kage",
+     "items": [
+      {
+       "quantity": "200",
+       "value": 200,
+       "unit": "g",
+       "name": "smør"
+      },
+      {
+       "quantity": "200",
+       "value": 200,
+       "unit": "g",
+       "name": "sukker"
+      },
+      {
+       "quantity": "4",
+       "value": 4,
+       "unit": "stk.",
+       "name": "æg"
+      },
+      {
+       "quantity": "200",
+       "value": 200,
+       "unit": "g",
+       "name": "hvedemel"
+      },
+      {
+       "quantity": "1",
+       "value": 1,
+       "unit": "stk.",
+       "name": "økologisk citron",
+       "note": "revet skal"
+      }
+     ]
+    },
+    {
+     "title": "Glasur",
+     "items": [
+      {
+       "quantity": "200",
+       "value": 200,
+       "unit": "g",
+       "name": "flormelis"
+      },
+      {
+       "quantity": "2",
+       "value": 2,
+       "unit": "spsk.",
+       "name": "citronsaft"
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "text": "Rør smør og sukker luftigt."
+    },
+    {
+     "text": "Tilsæt æggene ét ad gangen, og vend mel og citronskal i."
+    },
+    {
+     "text": "Bag kagen i en halvmåneform ved 175 °C i ca. 45 minutter."
+    },
+    {
+     "text": "Rør glasuren og fordel den på den afkølede kage."
+    }
+   ],
+   "notes": [
+    "SYNTETISK TESTDATA."
+   ],
+   "source": {
+    "name": "Testkilde",
+    "url": "https://example.org/citronmaane",
+    "kind": "website",
+    "author": null
+   },
+   "collected_year": 2021,
+   "status": "VERIFIED",
+   "provenance": "CURATED_INSPIRATION_RECIPE",
+   "inspiration_note": "Du gemte et billede af en citronmåne. Her er en opskrift på kagen til inspiration.",
+   "is_synthetic_fixture": true
+  }
+ ]
+}

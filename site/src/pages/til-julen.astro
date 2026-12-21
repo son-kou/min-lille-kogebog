@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import RecipeCard from '../components/RecipeCard.astro';
+import { christmasRecipes } from '../lib/recipes';
+import Illustration from '../components/Illustration.astro';
+import Photo from '../components/Photo.astro';
+import { categoryImage } from '../lib/images';
+const banner = categoryImage('Jul og højtider');
+const jul = christmasRecipes();
+---
+<Base title="Til julen">
+  <div class="wrap">
+    {banner && <Photo image={banner} class="jul-top" sizes="(min-width: 900px) 70rem, 100vw" eager caption />}
+    <h1 class="jul-h"><Illustration name="evergreen" size="52" />Til julen</h1>
+    <p class="cnt">{jul.length} opskrifter til jul og højtider fra din samling – småkager, konfekt, desserter og tilbehør.</p>
+    <div class="ill-divider" aria-hidden="true"><Illustration name="cinnamon" size="40" /><Illustration name="evergreen" size="40" /><Illustration name="vanilla" size="40" /></div>
+    <h2 class="visually-hidden">Juleopskrifter</h2>
+    <div class="grid">{jul.map((r) => <RecipeCard recipe={r} />)}</div>
+  </div>
+</Base>
+<style>
+  :global(.jul-top img) { border-radius: 20px; aspect-ratio: 21 / 8; object-fit: cover; max-height: 18rem; }
+  :global(.jul-top) { margin-bottom: 1.2rem; }
+  .jul-h { display: flex; align-items: center; gap: .6rem; }
+  .jul-h :global(.h-motif) { width: 2.2rem; height: 2.2rem; color: var(--terra); flex: none; }
+  .cnt { color: var(--brown-soft); }
+</style>
