@@ -4,9 +4,28 @@ import Icon from '../components/Icon.astro';
 import Illustration from '../components/Illustration.astro';
 import RecipeCard from '../components/RecipeCard.astro';
 import { allRecipes, categories } from '../lib/recipes';
+import { tagKey, tagLabel } from '../lib/search.mjs';
 
 const recipes = allRecipes();
 const cats = categories();
+const index = recipes.map(r => ({
+  title: r.title, originalTitle: r.original_title, category: r.category, tags: r.tags,
+  ingredients: r.ingredient_groups.flatMap(g => g.items.map(i => i.name)), summary: r.summary,
+}));
+const tagMap = new Map<string, { key: string; label: string; count: number; aliases: string[] }>();
+for (const r of recipes) {
+  const seen = new Set<string>();
+  for (const raw of r.tags) {
+    const key = tagKey(raw);
+    if (!key) continue;
+    if (!tagMap.has(key)) tagMap.set(key, { key, label: tagLabel(raw), count: 0, aliases: [] });
+    const item = tagMap.get(key)!;
+    if (!item.aliases.includes(raw)) item.aliases.push(raw);
+    if (!seen.has(key)) item.count++;
+    seen.add(key);
+  }
+}
+const tags = [...tagMap.values()].sort((a,b) => b.count - a.count || a.label.localeCompare(b.label, 'da'));
 ---
 <Base title="Alle opskrifter" active="all">
   <div class="wrap">
@@ -14,106 +33,228 @@ const cats = categories();
     <div class="tools">
       <form class="search" role="search" onsubmit="return false">
         <Icon name="search" />
-        <label class="visually-hidden" for="q">Søg efter ret eller ingrediens</label>
-        <input id="q" type="search" placeholder="Søg efter ret eller ingrediens …" autocomplete="off" enterkeyhint="search" />
+        <label class="visually-hidden" for="q">Søg efter ret, ingrediens eller emne</label>
+        <input id="q" type="search" placeholder="Søg efter ret, ingrediens eller emne …" autocomplete="off" enterkeyhint="search" />
       </form>
-      <div class="chips" role="group" aria-label="Vælg kategori">
-        <button class="chip" type="button" data-cat="" aria-pressed="true">Alle<span class="n">{recipes.length}</span></button>
-        {cats.map((c) => <button class="chip" type="button" data-cat={c.name} aria-pressed="false">{c.name}<span class="n">{c.count}</span></button>)}
+      <div>
+        <p class="filter-label" id="category-label">Kategorier</p>
+        <div class="chips categories" role="group" aria-labelledby="category-label">
+          <button class="chip" type="button" data-cat="" aria-pressed="true">Alle<span class="n">{recipes.length}</span></button>
+          {cats.map((c) => <button class="chip" type="button" data-cat={c.name} aria-pressed="false">{c.name}<span class="n">{c.count}</span></button>)}
+        </div>
+      </div>
+      {tags.length > 0 && <div class="tag-filter">
+        <div class="tag-heading"><p class="filter-label" id="tag-label">Emner</p><span class="filter-hint">Vælg et eller flere emner</span></div>
+        <div class="tag-search">
+          <label class="visually-hidden" for="tag-q">Find et emne</label>
+          <input id="tag-q" type="search" placeholder="Find et emne, fx jul, kylling …" autocomplete="off" />
+        </div>
+        <div class="chips tags" id="tag-options" role="group" aria-labelledby="tag-label">
+          {tags.map((t, i) => <button class="chip tag-chip" type="button" data-tag={t.key} data-aliases={JSON.stringify([t.label, ...t.aliases])} aria-pressed="false" hidden={i >= 12}>
+            {t.label}<span class="n">{t.count}</span>
+          </button>)}
+        </div>
+        <p class="filter-hint" id="no-tags" hidden>Ingen emner passer til søgningen eller de valgte filtre.</p>
+        <button class="more-tags" type="button" id="more-tags" aria-expanded="false" aria-controls="tag-options" hidden={tags.length <= 12}>Vis alle emner</button>
+      </div>}
+      <div class="prov-filter" role="group" aria-label="Vis">
+        <button type="button" class="seg" data-prov="" aria-pressed="true">Alle</button>
+        <button type="button" class="seg" data-prov="ORIGINAL_SAVED_RECIPE" aria-pressed="false">Dine gemte opskrifter</button>
+        <button type="button" class="seg" data-prov="SAVED_IMAGES" aria-pressed="false">Fra dine gemte billeder</button>
       </div>
     </div>
-    <div class="prov-filter" role="group" aria-label="Vis">
-      <button type="button" class="seg" data-prov="" aria-pressed="true">Alle</button>
-      <button type="button" class="seg" data-prov="ORIGINAL_SAVED_RECIPE" aria-pressed="false">Dine gemte opskrifter</button>
-      <button type="button" class="seg" data-prov="SAVED_IMAGES" aria-pressed="false">Fra dine gemte billeder</button>
+    <div class="count-row">
+      <p class="count" id="count" aria-live="polite">{recipes.length} opskrifter</p>
+      <button class="more-tags" type="button" id="clear-filters" hidden>Nulstil søgning og filtre</button>
     </div>
-    <p class="count" id="count" aria-live="polite">{recipes.length} opskrifter</p>
+    <p class="match-note" id="match-note" hidden>Ingen direkte match. Her er de nærmeste match efter stavning.</p>
     <h2 class="visually-hidden">Opskrifter</h2>
-    <div class="grid" id="results">
+    <div class="grid" id="results" data-index={JSON.stringify(index)}>
       {recipes.map((r) => <RecipeCard recipe={r} />)}
     </div>
     <div class="empty" id="empty" hidden>
       <Illustration name="bowl" size="64" />
       <p><strong>Ingen opskrifter fundet.</strong></p>
-      <p>Prøv et andet ord – for eksempel en enkelt ingrediens som <em>æbler</em> eller <em>fløde</em>.</p>
+      <p>Prøv et andet ord, eller fjern et emne eller en kategori.</p>
       <button class="btn" type="button" id="reset">Vis alle opskrifter</button>
     </div>
   </div>
 </Base>
 
 <style>
-  .tools { display: grid; gap: 1rem; margin-bottom: .8rem; }
-  .chips { overflow-x: auto; flex-wrap: nowrap; padding-bottom: .3rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
-  @media (min-width: 760px) { .chips { flex-wrap: wrap; overflow: visible; } }
-  .prov-filter { display: inline-flex; flex-wrap: wrap; gap: .25rem; background: var(--linen); padding: .25rem; border-radius: 99px; margin: .2rem 0 .4rem; }
+  .tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: .9rem; margin-bottom: .8rem; }
+  .tools > * { min-width: 0; max-width: 100%; }
+  .categories { overflow-x: auto; flex-wrap: nowrap; padding-bottom: .3rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  @media (min-width: 760px) { .categories { flex-wrap: wrap; overflow: visible; } }
+  .filter-label { font-weight: 700; margin: 0 0 .45rem; }
+  .tag-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .7rem; }
+  .filter-hint { color: var(--brown-soft); font-size: .95rem; margin: 0; }
+  .tag-search { margin-bottom: .6rem; max-width: 30rem; }
+  .tag-search input { width: 100%; padding: .6rem .8rem; background: var(--paper); color: var(--brown); border: 1px solid var(--line); border-radius: 12px; font: inherit; }
+  .tags { flex-wrap: wrap; gap: .4rem; max-height: 15rem; overflow-y: auto; padding: 2px 2px .25rem; }
+  .tag-chip { min-height: 2.4rem; white-space: normal; text-align: left; }
+  .tag-chip[aria-pressed='true']::before { content: '✓ '; }
+  .more-tags { border: 0; background: none; color: var(--sage-ink); cursor: pointer; font: inherit; font-weight: 600; text-decoration: underline; padding: .4rem 0; }
+  button:disabled { opacity: .48; cursor: default; }
+  .prov-filter { display: inline-flex; flex-wrap: wrap; gap: .25rem; background: var(--linen); padding: .25rem; border-radius: 99px; justify-self: start; }
   .seg { border: 0; background: transparent; font: inherit; font-size: .95rem; font-weight: 600; color: var(--brown-soft); padding: .45rem .9rem; border-radius: 99px; cursor: pointer; min-height: 2.4rem; }
   .seg[aria-pressed='true'] { background: var(--paper); color: var(--brown); box-shadow: var(--shadow); }
-  .count { color: var(--brown-soft); font-size: 1rem; margin: .2rem 0 1rem; }
+  .count-row { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem; }
+  .count, .match-note { color: var(--brown-soft); font-size: 1rem; margin: .2rem 0 1rem; }
+  #results :global(.card[hidden]), [hidden] { display: none !important; }
 </style>
 
 <script>
-  import { norm } from '../lib/client';
+  import { normalize, tagKey, searchEntry, searchRecipes, matchesTags } from '../lib/search.mjs';
   const input = document.getElementById('q') as HTMLInputElement;
   const cards = [...document.querySelectorAll<HTMLElement>('#results .card')];
-  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('button[data-cat]')];
+  const tagButtons = [...document.querySelectorAll<HTMLButtonElement>('button[data-tag]')];
+  const tagInput = document.getElementById('tag-q') as HTMLInputElement | null;
+  const tagOptions = document.getElementById('tag-options');
+  const moreTags = document.getElementById('more-tags') as HTMLButtonElement | null;
+  const noTags = document.getElementById('no-tags');
   const count = document.getElementById('count')!;
   const empty = document.getElementById('empty')!;
   const results = document.getElementById('results')!;
+  const note = document.getElementById('match-note')!;
+  const clear = document.getElementById('clear-filters')!;
+  const segs = [...document.querySelectorAll<HTMLButtonElement>('.seg')];
+  const entries = JSON.parse(results.dataset.index || '[]').map(searchEntry);
+  const knownTags = new Set(tagButtons.map(b => b.dataset.tag!));
+  const tagAliases = new Map(tagButtons.map(b => [
+    b.dataset.tag!, (JSON.parse(b.dataset.aliases || '[]') as string[]).map(normalize),
+  ]));
+  const chosen = new Set<string>();
   let cat = '';
   let prov = '';
-  const segs = [...document.querySelectorAll<HTMLButtonElement>('.seg')];
+  let expanded = false;
+  let previousQuery: string | null = null;
+  let matches: ReturnType<typeof searchRecipes>;
+  let tagCounts = new Map<string, number>();
+  const tagName = (b: HTMLButtonElement) => (tagAliases.get(b.dataset.tag!) || [''])[0];
+  const countOn = (b: HTMLButtonElement, n: number) => { b.querySelector('.n')!.textContent = String(n); };
+  const provOk = (c: HTMLElement) => !prov || (prov === 'SAVED_IMAGES' ? c.dataset.prov !== 'ORIGINAL_SAVED_RECIPE' : c.dataset.prov === prov);
+
+  function renderTags() {
+    const text = normalize(tagInput?.value || '');
+    const selected = tagButtons.filter(b => chosen.has(b.dataset.tag!));
+    const options = tagButtons.filter(b => !chosen.has(b.dataset.tag!) && (tagCounts.get(b.dataset.tag!) || 0) > 0
+      && (!text || (tagAliases.get(b.dataset.tag!) || []).some(a => a.includes(text))));
+    options.sort((a,b) => (tagCounts.get(b.dataset.tag!) || 0) - (tagCounts.get(a.dataset.tag!) || 0)
+      || tagName(a).localeCompare(tagName(b), 'da'));
+    const visible = new Set([...selected, ...(expanded || text ? options : options.slice(0, 12))]);
+    for (const b of tagButtons) {
+      const key = b.dataset.tag!;
+      b.setAttribute('aria-pressed', String(chosen.has(key)));
+      countOn(b, tagCounts.get(key) || 0);
+      b.hidden = !visible.has(b);
+    }
+    const ordered = [...selected, ...options].filter(b => visible.has(b));
+    // Keep focus on the same button while reordering; selected options stay visible.
+    const focused = document.activeElement as HTMLElement | null;
+    ordered.forEach(b => tagOptions?.appendChild(b));
+    if (focused && focused !== document.activeElement && tagButtons.includes(focused as HTMLButtonElement) && !focused.hidden)
+      focused.focus({ preventScroll: true });
+    if (moreTags) {
+      moreTags.hidden = !!text || options.length <= 12;
+      moreTags.textContent = expanded ? 'Vis færre emner' : 'Vis alle emner';
+      moreTags.setAttribute('aria-expanded', String(expanded));
+    }
+    if (noTags) noTags.hidden = options.length > 0 || selected.length > 0;
+  }
 
   function apply() {
-    const words = norm(input.value).split(' ').filter(Boolean);
-    let shown = 0;
-    const scored: [number, HTMLElement][] = [];
-    for (const card of cards) {
-      const hay = card.dataset.search || '';
-      const p = card.dataset.prov || '';
-      const provOk = !prov || (prov === 'SAVED_IMAGES' ? p !== 'ORIGINAL_SAVED_RECIPE' : p === prov);
-      const ok = provOk && (!cat || card.dataset.category === cat) && words.every((w) => hay.includes(w));
+    const q = input.value.trim();
+    if (previousQuery !== q) {
+      matches = searchRecipes(entries, q);
+      previousQuery = q;
+    }
+    const categoryCounts = new Map<string, number>();
+    tagCounts = new Map();
+    const shown: [number, number, HTMLElement][] = [];
+    cards.forEach((card, i) => {
+      const score = matches.scores[i];
+      const category = card.dataset.category || '';
+      const tagOk = matchesTags(entries[i], chosen);
+      const viable = score !== null && provOk(card) && tagOk;
+      if (viable) {
+        categoryCounts.set('', (categoryCounts.get('') || 0) + 1);
+        categoryCounts.set(category, (categoryCounts.get(category) || 0) + 1);
+      }
+      const ok = viable && (!cat || category === cat);
       card.hidden = !ok;
       if (ok) {
-        shown++;
-        const t = card.dataset.title || '';
-        scored.push([words.length && words.every((w) => t.includes(w)) ? 0 : 1, card]);
+        shown.push([score!, i, card]);
+        for (const t of entries[i].tags) tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
       }
-    }
-    // Title matches first, otherwise keep alphabetical order.
-    scored.sort((a, b) => a[0] - b[0]).forEach(([, el]) => results.appendChild(el));
-    count.textContent = `${shown} ${shown === 1 ? 'opskrift' : 'opskrifter'}`;
-    empty.hidden = shown > 0;
-    const params = new URLSearchParams();
-    if (input.value.trim()) params.set('q', input.value.trim());
+    });
+    chips.forEach(b => {
+      const key = b.dataset.cat || '';
+      const n = categoryCounts.get(key) || 0;
+      countOn(b, n);
+      b.setAttribute('aria-pressed', String(key === cat));
+      b.disabled = !!key && key !== cat && n === 0;
+    });
+    renderTags();
+    shown.sort((a,b) => b[0] - a[0] || a[1] - b[1]).forEach(([, , el]) => results.appendChild(el));
+    count.textContent = `${shown.length} ${shown.length === 1 ? 'opskrift' : 'opskrifter'}`;
+    empty.hidden = shown.length > 0;
+    note.hidden = !matches.fuzzy || shown.length === 0;
+    clear.hidden = !q && !cat && !prov && chosen.size === 0 && !tagInput?.value;
+    const params = new URLSearchParams(location.search);
+    for (const key of ['q', 'kategori', 'fra', 'tag']) params.delete(key);
+    if (q) params.set('q', q);
     if (cat) params.set('kategori', cat);
     if (prov === 'SAVED_IMAGES') params.set('fra', 'billeder');
     if (prov === 'ORIGINAL_SAVED_RECIPE') params.set('fra', 'gemte');
-    history.replaceState(null, '', params.toString() ? `?${params}` : location.pathname);
+    chosen.forEach(t => params.append('tag', t));
+    const next = location.pathname + (params.size ? '?' + params.toString() : '') + location.hash;
+    if (next !== location.pathname + location.search + location.hash) history.replaceState(null, '', next);
   }
 
-  chips.forEach((chip) => chip.addEventListener('click', () => {
-    cat = chip.dataset.cat || '';
-    chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    const key = chip.dataset.cat || '';
+    cat = cat === key ? '' : key;
     apply();
   }));
-  input.addEventListener('input', apply);
-  const setProv = (v: string) => { prov = v; segs.forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.prov || '') === v))); };
-  segs.forEach((b) => b.addEventListener('click', () => { setProv(b.dataset.prov || ''); apply(); }));
-  document.getElementById('reset')!.addEventListener('click', () => {
-    input.value = ''; cat = ''; setProv('');
-    chips.forEach((c, i) => c.setAttribute('aria-pressed', String(i === 0)));
+  tagButtons.forEach(b => b.addEventListener('click', () => {
+    const key = b.dataset.tag!;
+    if (chosen.has(key)) chosen.delete(key); else chosen.add(key);
+    if (tagInput) tagInput.value = '';
+    expanded = false;
     apply();
-  });
-
-  const params = new URLSearchParams(location.search);
-  input.value = params.get('q') || '';
-  const wanted = params.get('kategori');
-  if (wanted) {
-    const chip = chips.find((c) => c.dataset.cat === wanted);
-    if (chip) { cat = wanted; chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip))); }
+  }));
+  tagInput?.addEventListener('input', () => { renderTags(); clear.hidden = !input.value.trim() && !cat && !prov && chosen.size === 0 && !tagInput.value; });
+  moreTags?.addEventListener('click', () => { expanded = !expanded; renderTags(); });
+  input.addEventListener('input', apply);
+  const setProv = (v: string) => { prov = v; segs.forEach(b => b.setAttribute('aria-pressed', String((b.dataset.prov || '') === v))); };
+  segs.forEach(b => b.addEventListener('click', () => { setProv(b.dataset.prov || ''); apply(); }));
+  function reset() {
+    input.value = ''; cat = ''; chosen.clear(); setProv('');
+    if (tagInput) tagInput.value = '';
+    expanded = false;
+    apply();
   }
-  const fra = params.get('fra');
-  if (fra === 'billeder') setProv('SAVED_IMAGES');
-  if (fra === 'gemte') setProv('ORIGINAL_SAVED_RECIPE');
-  if (input.value || cat || prov) apply();
+  clear.addEventListener('click', reset);
+  document.getElementById('reset')!.addEventListener('click', reset);
+
+  function readURL() {
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') || '';
+    const wanted = params.get('kategori') || '';
+    cat = chips.some(c => c.dataset.cat === wanted) ? wanted : '';
+    const fra = params.get('fra');
+    setProv(fra === 'billeder' ? 'SAVED_IMAGES' : fra === 'gemte' ? 'ORIGINAL_SAVED_RECIPE' : '');
+    chosen.clear();
+    for (const raw of params.getAll('tag')) {
+      const key = tagKey(raw);
+      if (knownTags.has(key)) chosen.add(key);
+    }
+    if (tagInput) tagInput.value = '';
+    expanded = false;
+    apply();
+  }
+  readURL();
+  window.addEventListener('popstate', readURL);
 </script>
